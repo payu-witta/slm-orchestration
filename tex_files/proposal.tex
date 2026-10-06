@@ -1,9 +1,10 @@
 \documentclass[11pt]{article}
-\usepackage{graphicx} % Required for inserting images
+\usepackage{packages}
+\usepackage{template}
 % Packages
 \usepackage[margin=1in]{geometry}
 \usepackage{times}
-\usepackage{abstract}
+% \usepackage{abstract}
 \usepackage{titlesec}
 
 % Paragraph formatting
@@ -20,29 +21,29 @@
 
 % Title and Authors
 \begin{center}
-    {\LARGE\bfseries Specialized Multi-Agent Orchestration vs Generalist SLMs for End-to-End Web Development\par}
-    \vspace{1em}
+  {\LARGE\bfseries Specialized Multi-Agent Orchestration vs Generalist SLMs for End-to-End Web Development\par}
+  \vspace{1em}
 
-    First Author\\
-    \texttt{firstauthor@umass.edu}
+  First Author\\
+  \texttt{firstauthor@umass.edu}
 
-    \vspace{0.5em}
+  \vspace{0.5em}
 
-    Second Author\\
-    \texttt{secondauthor@umass.edu}
+  Second Author\\
+  \texttt{secondauthor@umass.edu}
 
-    Third Author\\
-    \texttt{thirdauthor@umass.edu}
+  Third Author\\
+  \texttt{thirdauthor@umass.edu}
 
-    \vspace{0.5em}
+  \vspace{0.5em}
 
-    Fourth Author\\
-    \texttt{fourthauthor@umass.edu}
+  Fourth Author\\
+  \texttt{fourthauthor@umass.edu}
 
-    \vspace{0.5em}
+  \vspace{0.5em}
 
-    Fifth Author\\
-    \texttt{fifthauthor@umass.edu}
+  Fifth Author\\
+  \texttt{fifthauthor@umass.edu}
 \end{center}
 
 \vspace{1em}
@@ -54,7 +55,7 @@
 
 Building properly functioning web apps from natural-language based prompts, similar to how the direction of the software engineering industry has headed most recently, requires using LLMs to handle differing reasoning steps: system planning/design, UI layout design, and runtime debugging. Currently, industry specialists seem to be relying mostly on large monolithic language models (industry models, APIs, aka Claude, Copilot, Codex, etc..), or utilize generalist small lagnuage models (SLMs) across all tasks. Said SLMs frequently face high memory overhead and does not smoothly scale to complex multi-file code generation/debugging.
 
-Tasks: Given a natural language prompt, describing a web app's implementation, the model will generate functional code (made up of JS, HTML, CSS, whatever). 
+Tasks: Given a natural language prompt, describing a web app's implementation, the model will generate functional code (made up of JS, HTML, CSS, whatever).
 
 POTENTIAL RESEARCH QUESTION: Does orchestrating a pipeline of specialized/fine-tuned smaller models (1B-3B parameters each, tailored for subtasks) achieve a higher functional accuracy and resource efficiency compared to a single fine-tuned generalist SLM (7B-8B params)?
 
@@ -74,7 +75,7 @@ Here's a listing of papers related to the topic, as well as a short summary of w
 \newline
 \newline Main Takeaway: Smaller models must be fine-tuned in step-by-step trajectories [Thought, action, observation] so that they act like agents.
 \newline\newline How this might help us: Provides the training methodology.
-\newline 
+\newline
 \newline 3- Small Language Models are the Future of Agentic AI$(https://arxiv.org/abs/2506.02153)$
 \newline \newline Main Takeaways: In the industry, current agentic systems perform smaller but more repetitive and specialized tasks. Using enterprise models built for general use-cases would be a waste for this. They claim that the future of AI agents is one that is heterogenous, with many SLMs tailored to specific sub-domains. Using SLMs yields lower latency, lower VRAM usage and better task accuracy.
 \newline

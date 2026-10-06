@@ -1,0 +1,108 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{template}
+
+\definecolor{ElectricViolet}{rgb}{0.6,0,1}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{1,1,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+\geometry{
+  top=0.75in,
+  inner=1in,
+  outer=1in,
+  bottom=0.75in,
+  headheight=3ex,
+  headsep=2ex,
+}
+%The geometry command above specifies settings for the page geometry, and controls margins.
+
+%\usepackage{fancyhdr}
+
+%\newcommand{\name}[1]{\def\havesnewstyle@name{#1}} %rightheader
+%\newcommand{\cntrhead}[1]{\def\havesnewstyle@cntrhead{#1}}
+%\newcommand{\lefthead}[1]{\def\havesnewstyle@lefthead{#1}}
+
+%FancyHdr 
+%\pagestyle{fancy} %Uncomment these  6 lines to add a "fancy header".  Without these the document will follow document class default for handling even/odd pages.
+%\lhead{\havesnewstyle@lefthead}
+%\chead{\havesnewstyle@cntrhead}
+%\rhead{\havesnewstyle@name}
+
+%\name{Your Name} % Edit this to your own name
+%\cntrhead{Class Name} % Center Header; usually a subject, or perhaps a short name for article/chapter/book
+%\lefthead{Month Year} % Left Header: you can edit this to be the desired date/format/etc
+
+% Theorem environment setup
+%Note that two versions of each theorem environment are defined: one which associates a section number label, and one which does not.
+\theoremstyle{definition} %The definition theorem style does not italicize the contents of the definition.
+\newtheorem*{dfn*}{Definition} 
+\newtheorem{dfn}{Definition}[section]
+
+\newtheorem*{rmk*}{Remark}
+\newtheorem{rmk}{Remark}[section]
+
+\newtheorem*{obv*}{Observation}
+\newtheorem{obv}{Observation}[section]
+
+\newtheorem*{clm*}{Claim}
+\newtheorem{clm}{Claim}[section]
+
+\newtheorem*{ex*}{Example}
+\newtheorem{ex}{Example}[subsection] %note that examples will number by subsection instead of section by this code
+
+\newtheorem*{exc*}{Exercise}
+\newtheorem{exc}{Exercise}[subsection] %similarly for exercises re: subsection numbering
+
+\theoremstyle{plain} %Plain theorem style will italicize text within the theorem, & \emph{...} will produce emphasis by returning nonitalic text.
+\newtheorem*{thm*}{Theorem}
+\newtheorem{thm}{Theorem}[section]
+
+\newtheorem*{cor*}{Corollary}
+\newtheorem{cor}{Corollary}[section]
+
+\newtheorem*{cnj*}{Conjecture}
+\newtheorem{cnj}{Conjecture}[section]
+
+\newtheorem*{lem*}{Lemma}
+\newtheorem{lem}{Lemma}[section]
+
+\newtheorem*{prp*}{Proposition}
+\newtheorem{prp}{Proposition}[section]
+
+\newcolumntype{d}[1]{D{.}{.}{#1}}  % define "d" column type
+\newcommand\mc[1]{\multicolumn{1}{c}{\textbf{{#1}}}} % handy shortcut macro
+\renewcommand{\appendixpagename}{Appendix}
+
+\newcommand{\indep}{\perp \!\!\! \perp}
+\newcommand{\noindep}{\not\!\perp\!\!\!\perp}
+
+\tikzset{
+    -Latex,auto,node distance =1 cm and 1 cm,semithick,
+    state/.style ={ellipse, draw, minimum width = 0.7 cm},
+    point/.style = {circle, draw, inner sep=0.04cm,fill,node contents={}},
+    bidirected/.style={Latex-Latex,dashed},
+    el/.style = {inner sep=2pt, align=left, sloped}
+}
+
+\frenchspacing
