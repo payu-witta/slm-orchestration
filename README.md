@@ -4,4 +4,4 @@ Placeholder Readme File.
 
 CS 682 Fall 26, Group Project.
 
-Group Members: Sayu, Jon, AJ, JR, Omar, 
+Group Members: Payu, Jon, AJ, JR, Omar, 
