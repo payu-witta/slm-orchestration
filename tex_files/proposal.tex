@@ -1,10 +1,9 @@
 \documentclass[11pt]{article}
-\usepackage{packages}
-\usepackage{template}
+\usepackage{graphicx} % Required for inserting images
 % Packages
 \usepackage[margin=1in]{geometry}
 \usepackage{times}
-% \usepackage{abstract}
+\usepackage{abstract}
 \usepackage{titlesec}
 
 % Paragraph formatting
@@ -19,7 +18,6 @@
 % Document
 \begin{document}
 
-% Title and Authors
 % Title and Authors
 \begin{center}
     {\LARGE\bfseries Specialized Multi-Agent Orchestration vs Generalist SLMs for End-to-End Web Development\par}
@@ -37,39 +35,46 @@
 
 % Main Sections
 
-\section{Problem/Motivation}
+\section{Problem $\&$ Motivation}
 
-Building properly functioning web apps from natural-language based prompts, similar to how the direction of the software engineering industry has headed most recently, requires using LLMs to handle differing reasoning steps: system planning/design, UI layout design, and runtime debugging. Currently, industry specialists seem to be relying mostly on large monolithic language models (industry models, APIs, aka Claude, Copilot, Codex, etc..), or utilize generalist small lagnuage models (SLMs) across all tasks. Said SLMs frequently face high memory overhead and does not smoothly scale to complex multi-file code generation/debugging.
+Building properly functioning web applications from natural-language specifications requires language models to perform heterogeneous reasoning steps, including architectural planning, user interface and layout design, state management and runtime debugging. Currently, industry specialists rely mostly on larger monolithic proprietary language models ( Claude, Copilot, GPT, etc..), or utilize generalist small language models (SLMs) across all stages of executions. SLMs frequently face high memory overhead and do not smoothly scale to complex multi-file code generation or dynamic state debugging.
 
-Tasks: Given a natural language prompt, describing a web app's implementation, the model will generate functional code (made up of JS, HTML, CSS, whatever).
+Tasks: Given a natural language specification $S$, describing a web application's functional and visual implementation, the system generates functional, multi-file code C that satisfies structural and execution constraints.
 
-POTENTIAL RESEARCH QUESTION: Does orchestrating a pipeline of specialized/fine-tuned smaller models (1B-3B parameters each, tailored for subtasks) achieve a higher functional accuracy and resource efficiency compared to a single fine-tuned generalist SLM (7B-8B params)?
+RESEARCH QUESTION: Does orchestrating a pipeline of specialized/fine-tuned micro models (1B-3B parameters each, tailored for subdomains) achieve a higher functional accuracy, lower token latency, and superior resource efficiency compared to a single fine-tuned generalist SLM (7B-8B params) under an equivalent parameter budget?
 
 
 
-\section{Related work}
+\section{Literature Survey}
 
-Here's a listing of papers related to the topic, as well as a short summary of what each paper was all about:
+Our approach builds upon recent advances in agentic role decomposition, action fine-tuning and multi-model collaboration:
 \newline
-\newline 1- MetaGPT (Hong et al., ICLR 2024): ($https://proceedings.iclr.cc/paper_files/paper/2024/hash/6507b115562bb0a305f1958ccc87355a-Abstract-Conference.html$)
-\newline Main Takeaway: Breaking code generation (by LLMs) into different functional roles: Managers, Architects, Engineers, QAs, worked much better than using a monolithic prompt that does everything.
+\newline 1- MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework \cite{hong2024metagpt}
+\newline Main Takeaway: Breaking code generation (by LLMs) into different functional roles: Managers, Architects, Engineers, QAs, significantly reduces code hallucinations and improves project structured compared to single-agent prompting. We adopt this insight to divide the task across different agents, one for debugging, another for UI, another for structure planning the structure, etc...
 \newline
-\newline How this might help us: It justifies how we can divide the task across different agents, one for debugging, another for UI, another for planning the structure, etc....
+\newline 2- FireAct: Toward Language Agent Fine-tuning \cite{chen2024fireact}
 \newline
+\newline Main Takeaway: Smaller models must be fine-tuned in step-by-step trajectories [Thought, action, observation], to enhance reasoning capabilitiy and accuracy over zero-shot prompting. We adopt this fine-tuning strategy to adapt our agent modules.
+\newline 
+\newline 3- Small Language Models are the Future of Agentic AI \cite{belcak2025small}
+\newline \newline Main Takeaways: Enterprise agentic systems perform frequently repetitive and specialized tasks. Using enterprise models built for general use-cases would be a waste for this. Belcak et al. claim the future of AI agents is one that is heterogenous, with many SLMs tailored to specific sub-domains. Using SLMs yields lower latency, lower VRAM usage and better task accuracy. Our work evaluates this hypothesis directly within end-to-end web application code generation.
 \newline
-\newline 2- FireAct (Chen et al,, ICML 2024) ($https://arxiv.org/abs/2310.05915$)
+\newline 4- Mixture-of-Agents Enhances Large Language Model Capabilities \cite{wang2025mixture}
 \newline
-\newline Main Takeaway: Smaller models must be fine-tuned in step-by-step trajectories [Thought, action, observation] so that they act like agents.
-\newline\newline How this might help us: Provides the training methodology.
+\newline Main Takeaway: Wang et al. establishes that language models generate higher quality outputs when processing traces of reasoning from preceding model layers. We could leverage this principle by feeding structured artifacts sequentially through specialized agents to outperform a singular monolithic base under fixed resource constraints.
 \newline
-\newline 3- Small Language Models are the Future of Agentic AI$(https://arxiv.org/abs/2506.02153)$
-\newline \newline Main Takeaways: In the industry, current agentic systems perform smaller but more repetitive and specialized tasks. Using enterprise models built for general use-cases would be a waste for this. They claim that the future of AI agents is one that is heterogenous, with many SLMs tailored to specific sub-domains. Using SLMs yields lower latency, lower VRAM usage and better task accuracy.
+\newline 5- SWE Benchmarks:
 \newline
-\newline How it helps us: Applying these findings on the agentic coding use-case could be a valuable way to test this hypothesis.
-\newline
-\newline
-\newline 4- Mixture-of-Agents Enhances Large Language Model Capabilities (Wang et. al, ICLR 2025) ($https://proceedings.iclr.cc/paper_files/paper/2025/file/5434be94e82c54327bb9dcaf7fca52b6-Paper-Conference.pdf$)
-\newline
-\newline Main Takeaway: LMs benefit from seeing and reasoning about outputs from other models. If we build a pipeline similar in structure to that of a closed model (using open models), passing outputs across diff stages of agents, we most likely will outperform a singular monolithic agent under similar resource use.
+\newline To evaluate agent performance, prior literature relies on standardized code generation and execution benchmarks. SWE-bench \cite{jimenez2024swebench} evaluates agents on real-world repository issue resolution, while SWE-smith \cite{swesmith2025} automates the creation of software engineering tasks. For visual and web-specific workloads, benchmarks such as VibeCodeBench \cite{vibecodebench2026} provide fine-grained execution metrics for multi-file web components. These benchmarks inform our data collection strategy and automated evaluation pipeline.
 
+% BIBLIOGRAPHY 
+\begin{thebibliography}{9}
+\bibitem{hong2024metagpt} Sirui Hong et al. MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. \textit{ICLR}, 2024.
+\bibitem{chen2024fireact} Baian Chen et al. FireAct: Toward Language Agent Fine-tuning. \textit{ICML}, 2024.
+\bibitem{belcak2025small} Peter Belcak et al. Small Language Models are the Future of Agentic AI. \textit{arXiv preprint arXiv:2506.02153}, 2025.
+\bibitem{wang2025mixture} Junlin Wang et al. Mixture-of-Agents Enhances Large Language Model Capabilities. \textit{ICLR}, 2025.
+\bibitem{jimenez2024swebench} Carlos E. Jimenez et al. SWE-bench: Can Language Models Resolve Real-World GitHub Issues? \textit{ICLR}, 2024.
+\bibitem{swesmith2025} SWE-smith: Scaling Data for Software Engineering Agents. \textit{arXiv preprint 	arXiv:2504.21798}, 2025
+\bibitem{vibecodebench2026} Vibe Code Bench: Evaluating AI Models on End-to-End Web Application Development \textit{arXiv preprint arXiv:2603.04601}, 2026
+\end{thebibliography}
 \end{document}
