@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage{graphicx} % Required for inserting images
+% Packages
+\usepackage[margin=1in]{geometry}
+\usepackage{times}
+\usepackage{abstract}
+\usepackage{titlesec}
+
+% Paragraph formatting
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Section formatting
+\titleformat{\section}
+  {\normalfont\large\bfseries}
+  {\thesection.}{0.5em}{}
+
+% Document
+\begin{document}
+
+% Title and Authors
+\begin{center}
+    {\LARGE\bfseries Specialized Multi-Agent Orchestration vs Generalist SLMs for End-to-End Web Development\par}
+    \vspace{1em}
+
+    First Author\\
+    \texttt{firstauthor@umass.edu}
+
+    \vspace{0.5em}
+
+    Second Author\\
+    \texttt{secondauthor@umass.edu}
+
+    Third Author\\
+    \texttt{thirdauthor@umass.edu}
+
+    \vspace{0.5em}
+
+    Fourth Author\\
+    \texttt{fourthauthor@umass.edu}
+
+    \vspace{0.5em}
+
+    Fifth Author\\
+    \texttt{fifthauthor@umass.edu}
+\end{center}
+
+\vspace{1em}
+
+
+% Main Sections
+
+\section{Problem/Motivation}
+
+Building properly functioning web apps from natural-language based prompts, similar to how the direction of the software engineering industry has headed most recently, requires using LLMs to handle differing reasoning steps: system planning/design, UI layout design, and runtime debugging. Currently, industry specialists seem to be relying mostly on large monolithic language models (industry models, APIs, aka Claude, Copilot, Codex, etc..), or utilize generalist small lagnuage models (SLMs) across all tasks. Said SLMs frequently face high memory overhead and does not smoothly scale to complex multi-file code generation/debugging.
+
+Tasks: Given a natural language prompt, describing a web app's implementation, the model will generate functional code (made up of JS, HTML, CSS, whatever). 
+
+POTENTIAL RESEARCH QUESTION: Does orchestrating a pipeline of specialized/fine-tuned smaller models (1B-3B parameters each, tailored for subtasks) achieve a higher functional accuracy and resource efficiency compared to a single fine-tuned generalist SLM (7B-8B params)?
+
+
+
+\section{Related work}
+
+Here's a listing of papers related to the topic, as well as a short summary of what each paper was all about:
+\newline
+\newline 1- MetaGPT (Hong et al., ICLR 2024): ($https://proceedings.iclr.cc/paper_files/paper/2024/hash/6507b115562bb0a305f1958ccc87355a-Abstract-Conference.html$)
+\newline Main Takeaway: Breaking code generation (by LLMs) into different functional roles: Managers, Architects, Engineers, QAs, worked much better than using a monolithic prompt that does everything.
+\newline
+\newline How this might help us: It justifies how we can divide the task across different agents, one for debugging, another for UI, another for planning the structure, etc....
+\newline
+\newline
+\newline 2- FireAct (Chen et al,, ICML 2024) ($https://arxiv.org/abs/2310.05915$)
+\newline
+\newline Main Takeaway: Smaller models must be fine-tuned in step-by-step trajectories [Thought, action, observation] so that they act like agents.
+\newline\newline How this might help us: Provides the training methodology.
+\newline 
+\newline 3- Small Language Models are the Future of Agentic AI$(https://arxiv.org/abs/2506.02153)$
+\newline \newline Main Takeaways: In the industry, current agentic systems perform smaller but more repetitive and specialized tasks. Using enterprise models built for general use-cases would be a waste for this. They claim that the future of AI agents is one that is heterogenous, with many SLMs tailored to specific sub-domains. Using SLMs yields lower latency, lower VRAM usage and better task accuracy.
+\newline
+\newline How it helps us: Applying these findings on the agentic coding use-case could be a valuable way to test this hypothesis.
+\newline
+\newline
+\newline 4- Mixture-of-Agents Enhances Large Language Model Capabilities (Wang et. al, ICLR 2025) ($https://proceedings.iclr.cc/paper_files/paper/2025/file/5434be94e82c54327bb9dcaf7fca52b6-Paper-Conference.pdf$)
+\newline
+\newline Main Takeaway: LMs benefit from seeing and reasoning about outputs from other models. If we build a pipeline similar in structure to that of a closed model (using open models), passing outputs across diff stages of agents, we most likely will outperform a singular monolithic agent under similar resource use.
+
+\end{document}
