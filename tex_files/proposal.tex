@@ -85,4 +85,10 @@ Here's a listing of papers related to the topic, as well as a short summary of w
 \newline
 \newline Main Takeaway: LMs benefit from seeing and reasoning about outputs from other models. If we build a pipeline similar in structure to that of a closed model (using open models), passing outputs across diff stages of agents, we most likely will outperform a singular monolithic agent under similar resource use.
 
+\section{Experiment Plan}
+
+To evaluate the comparative performance between a network of smaller models and a single larger model, we plan to test performance in terms of accuracy, running time, and token use metrics during operation. For three open-source models (Qwen 3, Gemma 4, and Llama 3.2), we will build a network of smaller models with total parameters equal to a single larger version of this model. After this, we will apply both approaches on two open-source code generation benchmarks (Vibe Code Bench and SWE Bench) across all models, recording overall benchmark score, resource/token use, and total runtime per model.
+
+All three result metrics will be clearly graphed for each approach and each model, and we will additionally include accuracy vs. token use and accuracy vs. runtime graphs to demonstrate relative efficiency. Qualitative analysis will be done to determine whether different models or different approaches introduce greater differences in model performance and accuracy during benchmarking. We do not plan to perform statistical analysis because we anticipate each benchmarking run to take a significant amount of real-world time (hours to days), making it unfeasible to generate enough data to perform significance tests.
+
 \end{document}
