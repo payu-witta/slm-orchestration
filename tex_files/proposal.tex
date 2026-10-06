@@ -72,4 +72,16 @@ Here's a listing of papers related to the topic, as well as a short summary of w
 \newline
 \newline Main Takeaway: LMs benefit from seeing and reasoning about outputs from other models. If we build a pipeline similar in structure to that of a closed model (using open models), passing outputs across diff stages of agents, we most likely will outperform a singular monolithic agent under similar resource use.
 
+\section{Data Requirements}
+
+We need two kinds of data: training data for fine-tuning the specialized SLM agents, and held-out evaluation data for comparing the specialist pipeline against the generalist model.
+
+For fine-tuning, we plan to use SWE-smith, which has roughly 50,000 software engineering tasks drawn from 128 GitHub repositories, along with executable environments and about 26,000 agent trajectories. It suits the implementation and debugging agents well, since each example comes with real code, a task description, a patch, and tests, and many also include a full model interaction trajectory. For web-specific training we can add a filtered subset of The Stack v2, keeping JavaScript, TypeScript, HTML, CSS, and repositories built on common web frameworks. The full dataset is huge (about 67.5 TB raw, 32.1 TB after deduplication, and around 900B training tokens), so we would only take a small slice of it. Some role-specific examples, such as planning, UI implementation, and debugging, will likely have to be built by hand or generated synthetically from these repositories.
+
+For end-to-end evaluation, our main benchmark is Vibe Code Bench. It contains 100 natural-language web application specifications, split into 50 public validation apps and 50 held-out test apps, with 964 browser workflows and 10,131 evaluation substeps. This lines up with our task almost exactly: the model has to produce a complete, working web app from a written spec, and the result is graded by actually clicking through it in a browser.
+
+We will supplement this with two narrower benchmarks. Design2Code (484 real-world webpages, each a screenshot paired with its HTML) lets us evaluate the frontend/UI specialist on its own, and SWE-bench Verified (500 human-validated tasks from real GitHub repositories) does the same for debugging and repair.
+
+None of the evaluation data will overlap with the fine-tuning data. Keeping them separate avoids contamination and keeps the comparison between the specialist pipeline and the generalist baseline fair.
+
 \end{document}
