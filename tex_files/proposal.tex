@@ -1,6 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage{graphicx} % Required for inserting images
 % Packages
+\usepackage{geometry}
 \geometry{margin=1in}
 \usepackage{times}
 \usepackage{abstract}
@@ -75,18 +76,7 @@ To evaluate the comparative performance between a network of smaller models and 
 
 All three result metrics will be clearly graphed for each approach and each model, and we will additionally include accuracy vs. token use and accuracy vs. runtime graphs to demonstrate relative efficiency. Qualitative analysis will be done to determine whether different models or different approaches introduce greater differences in model performance and accuracy during benchmarking. We do not plan to perform statistical analysis because we anticipate each benchmarking run to take a significant amount of real-world time (hours to days), making it unfeasible to generate enough data to perform significance tests.
 
-\newline To evaluate agent performance, prior literature relies on standardized code generation and execution benchmarks. SWE-bench \cite{jimenez2024swebench} evaluates agents on real-world repository issue resolution, while SWE-smith \cite{swesmith2025} automates the creation of software engineering tasks. For visual and web-specific workloads, benchmarks such as VibeCodeBench \cite{vibecodebench2026} provide fine-grained execution metrics for multi-file web components. These benchmarks inform our data collection strategy and automated evaluation pipeline.
-
-% BIBLIOGRAPHY 
-\begin{thebibliography}{9}
-\bibitem{hong2024metagpt} Sirui Hong et al. MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. \textit{ICLR}, 2024.
-\bibitem{chen2024fireact} Baian Chen et al. FireAct: Toward Language Agent Fine-tuning. \textit{ICML}, 2024.
-\bibitem{belcak2025small} Peter Belcak et al. Small Language Models are the Future of Agentic AI. \textit{arXiv preprint arXiv:2506.02153}, 2025.
-\bibitem{wang2025mixture} Junlin Wang et al. Mixture-of-Agents Enhances Large Language Model Capabilities. \textit{ICLR}, 2025.
-\bibitem{jimenez2024swebench} Carlos E. Jimenez et al. SWE-bench: Can Language Models Resolve Real-World GitHub Issues? \textit{ICLR}, 2024.
-\bibitem{swesmith2025} SWE-smith: Scaling Data for Software Engineering Agents. \textit{arXiv preprint 	arXiv:2504.21798}, 2025
-\bibitem{vibecodebench2026} Vibe Code Bench: Evaluating AI Models on End-to-End Web Application Development \textit{arXiv preprint arXiv:2603.04601}, 2026
-\end{thebibliography}
+To evaluate agent performance, prior literature relies on standardized code generation and execution benchmarks. SWE-bench \cite{jimenez2024swebench} evaluates agents on real-world repository issue resolution, while SWE-smith \cite{swesmith2025} automates the creation of software engineering tasks. For visual and web-specific workloads, benchmarks such as VibeCodeBench \cite{vibecodebench2026} provide fine-grained execution metrics for multi-file web components. These benchmarks inform our data collection strategy and automated evaluation pipeline.
 
 \section{Data Requirements}
 
@@ -103,4 +93,16 @@ None of the evaluation data will overlap with the fine-tuning data. Keeping them
 
 \section{Feasibility and Next Steps}
 Several group members have access to UMass infrastructure that provide the compute resources needed to host language models and run benchmarks. Our first experiment will be to prompt the single fine-tuned SLM to implement a few simple web apps. This will involve setting up our software development environment to ensure consistency among group members. We will explore the different packages we need in our environment and use containerization (e.g. Docker, Podman, etc.) for consistency. By the milestone, we will have set up the programming environment on UMass infrastructure with the generalist SLM on it. Additionally, we will have drafted a collection of prompts to provide to the language models to create the web apps. By the final report, we will have finished the development of our pipeline of small fine-tuned language models and we will have run our benchmarks on our pipeline of models and our singular model. The obstacles we are likely to face are likely going to be in the setup of the environment and the orchestration of small language models on the UMass infrastructure. Likely running the models and the benchmarks will require lots of compute and time, which may cause potential issues in our experimentation.
+
+% BIBLIOGRAPHY 
+\begin{thebibliography}{9}
+\bibitem{hong2024metagpt} Sirui Hong et al. MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. \textit{ICLR}, 2024.
+\bibitem{chen2024fireact} Baian Chen et al. FireAct: Toward Language Agent Fine-tuning. \textit{ICML}, 2024.
+\bibitem{belcak2025small} Peter Belcak et al. Small Language Models are the Future of Agentic AI. \textit{arXiv preprint arXiv:2506.02153}, 2025.
+\bibitem{wang2025mixture} Junlin Wang et al. Mixture-of-Agents Enhances Large Language Model Capabilities. \textit{ICLR}, 2025.
+\bibitem{jimenez2024swebench} Carlos E. Jimenez et al. SWE-bench: Can Language Models Resolve Real-World GitHub Issues? \textit{ICLR}, 2024.
+\bibitem{swesmith2025} SWE-smith: Scaling Data for Software Engineering Agents. \textit{arXiv preprint 	arXiv:2504.21798}, 2025
+\bibitem{vibecodebench2026} Vibe Code Bench: Evaluating AI Models on End-to-End Web Application Development \textit{arXiv preprint arXiv:2603.04601}, 2026
+\end{thebibliography}
+
 \end{document}
