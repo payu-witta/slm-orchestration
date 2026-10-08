@@ -77,6 +77,7 @@ Our approach builds upon recent advances in agentic role decomposition, action f
 \bibitem{swesmith2025} SWE-smith: Scaling Data for Software Engineering Agents. \textit{arXiv preprint 	arXiv:2504.21798}, 2025
 \bibitem{vibecodebench2026} Vibe Code Bench: Evaluating AI Models on End-to-End Web Application Development \textit{arXiv preprint arXiv:2603.04601}, 2026
 \end{thebibliography}
+
 \section{Data Requirements}
 
 We need two kinds of data: firstly, training data for fine-tuning the SLM agents, and held-out evaluation data for comparing the specialist setup versus the generalist setup.
@@ -89,4 +90,7 @@ We will supplement this with two narrower, secondary benchmarks. Design2Code (48
 
 None of the evaluation data will overlap with the fine-tuning data. Keeping them separate avoids contamination and keeps the comparison between the specialist pipeline and the generalist baseline fair.
 
+
+\section{Feasibility and Next Steps}
+Several group members have access to UMass infrastructure that provide the compute resources needed to host language models and run benchmarks. Our first experiment will be to prompt the single fine-tuned SLM to implement a few simple web apps. This will involve setting up our software development environment to ensure consistency among group members. We will explore the different packages we need in our environment and use containerization (e.g. Docker, Podman, etc.) for consistency. By the milestone, we will have set up the programming environment on UMass infrastructure with the generalist SLM on it. Additionally, we will have drafted a collection of prompts to provide to the language models to create the web apps. By the final report, we will have finished the development of our pipeline of small fine-tuned language models and we will have run our benchmarks on our pipeline of models and our singular model. The obstacles we are likely to face are likely going to be in the setup of the environment and the orchestration of small language models on the UMass infrastructure. Likely running the models and the benchmarks will require lots of compute and time, which may cause potential issues in our experimentation.
 \end{document}
