@@ -24,7 +24,7 @@
     {\LARGE\bfseries Specialized Multi-Agent Orchestration vs Generalist SLMs for End-to-End Web Development\par}
     \vspace{1em}
 
-    Omar Osman$^{1}$, Payu Wittawatolarn$^{1}$, Jonathan Coombs$^{1}$, Albert Young$^{1}$, Vutjiya Senabunyarithi$^{1}$
+    Omar Osman, Payu Wittawatolarn, Jonathan Coombs, Albert Young, Vutjiya Senabunyarithi
 
     \vspace{0.5em}
 
@@ -42,7 +42,7 @@ Building properly functioning web applications from natural-language specificati
 
 Tasks: Given a natural language specification $S$, describing a web application's functional and visual implementation, the system generates functional, multi-file code C that satisfies structural and execution constraints.
 
-RESEARCH QUESTION: Does orchestrating a pipeline of specialized/fine-tuned micro models (1B-3B parameters each, tailored for subdomains) achieve a higher functional accuracy, lower token latency, and superior resource efficiency compared to a single fine-tuned generalist SLM (7B-8B params) under an equivalent parameter budget?
+RESEARCH QUESTION: Does orchestrating a pipeline of specialized/fine-tuned micro models (1B-3B parameters each, tailored for subdomains) achieve a higher functional accuracy, lower token latency, and superior resource efficiency compared to a single fine-tuned generalist SLM under an equivalent parameter budget?
 
 
 
@@ -76,7 +76,7 @@ RESEARCH QUESTION: Does orchestrating a pipeline of specialized/fine-tuned micro
 
 For three open-source models with multiple parameter size options (Qwen 3, Gemma 4, and Llama 3.2), we will compare a built network of low-parameter models to a single high-parameter version, such that the total number of parameters match. Performance, token use, and runtime will then be evaluated on three open-source code generation benchmarks (Vibe Code Bench, Design2Code, and SWE-bench Verified).
 
-These three metrics will be graphed for each approach and model, alongside accuracy vs. token use and accuracy vs. runtime to demonstrate relative efficiency. Qualitative analysis on how model and network type (orchestrated SLM vs LLM) influence model performance and accuracy during benchmarking will be done. We do not plan to perform statistical analysis because we anticipate each benchmarking run to take a significant amount of real-world time (hours to days), making it unfeasible to generate enough data to perform significance tests.
+These three metrics will be graphed for each approach and model, alongside accuracy vs. token use and accuracy vs. runtime to demonstrate relative efficiency. Qualitative analysis on how model and network type (orchestrated SLM vs generalist SLM) influence model performance and accuracy during benchmarking will be done. We do not plan to perform statistical analysis because we anticipate each benchmarking run to take a significant amount of real-world time (hours to days), making it unfeasible to generate enough data to perform significance tests.
 
 % \section{Data Requirements}
 
