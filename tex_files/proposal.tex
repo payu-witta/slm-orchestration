@@ -28,10 +28,10 @@
 
     \vspace{0.5em}
 
-    $^{1}$\texttt{\{oosman, pwittawatola, jdcoombs, albertyoung, vsenabunyari\}@umass.edu}
+    % $^{1}$\texttt{\{oosman, pwittawatola, jdcoombs, albertyoung, vsenabunyari\}@umass.edu}
 \end{center}
 
-\vspace{1em}
+% \vspace{1em}
 
 
 % Main Sections
@@ -48,51 +48,55 @@ RESEARCH QUESTION: Does orchestrating a pipeline of specialized/fine-tuned micro
 
 \section{Literature Survey}
 
-Our approach builds upon recent advances in agentic role decomposition, action fine-tuning and multi-model collaboration:
-\newline
-\newline 1- MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework \cite{hong2024metagpt}
+% Our approach builds upon recent advances in agentic role decomposition, action fine-tuning and multi-model collaboration:
+% \newline
+% \newline 
+1- MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework \cite{hong2024metagpt}
 \newline Main Takeaway: Breaking code generation (by LLMs) into different functional roles: Managers, Architects, Engineers, QAs, significantly reduces code hallucinations and improves project structured compared to single-agent prompting. We adopt this insight to divide the task across different agents, one for debugging, another for UI, another for structure planning the structure, etc...
 \newline
 \newline 2- FireAct: Toward Language Agent Fine-tuning \cite{chen2024fireact}
-\newline
+% \newline
 \newline Main Takeaway: Smaller models must be fine-tuned in step-by-step trajectories [Thought, action, observation], to enhance reasoning capabilitiy and accuracy over zero-shot prompting. We adopt this fine-tuning strategy to adapt our agent modules.
 \newline 
 \newline 3- Small Language Models are the Future of Agentic AI \cite{belcak2025small}
-\newline \newline Main Takeaways: Enterprise agentic systems perform frequently repetitive and specialized tasks. Using enterprise models built for general use-cases would be a waste for this. Belcak et al. claim the future of AI agents is one that is heterogenous, with many SLMs tailored to specific sub-domains. Using SLMs yields lower latency, lower VRAM usage and better task accuracy. Our work evaluates this hypothesis directly within end-to-end web application code generation.
+% \newline
+\newline Main Takeaways: Enterprise agentic systems perform repetitive, specialized tasks. Using general use-case  models would be a waste for this. Belcak et al. claim the future of AI agents is heterogenous, with many SLMs tailored to sub-domains. Using SLMs yields lower latency, lower VRAM usage and better task accuracy. Our work evaluates this hypothesis directly within end-to-end web application code generation.
 \newline
 \newline 4- Mixture-of-Agents Enhances Large Language Model Capabilities \cite{wang2025mixture}
-\newline
+% \newline
 \newline Main Takeaway: Wang et al. establishes that language models generate higher quality outputs when processing traces of reasoning from preceding model layers. We could leverage this principle by feeding structured artifacts sequentially through specialized agents to outperform a singular monolithic base under fixed resource constraints.
+% \newline
+% \newline
 \newline
+% \newline Main Takeaway: LMs benefit from seeing and reasoning about outputs from other models. If we build a pipeline similar in structure to that of a closed model (using open models), passing outputs across diff stages of agents, we most likely will outperform a singular monolithic agent under similar resource use.
 \newline 5- SWE Benchmarks:
-\newline
-\newline 4- Mixture-of-Agents Enhances Large Language Model Capabilities (Wang et. al, ICLR 2025) ($https://proceedings.iclr.cc/paper_files/paper/2025/file/5434be94e82c54327bb9dcaf7fca52b6-Paper-Conference.pdf$)
-\newline
-\newline Main Takeaway: LMs benefit from seeing and reasoning about outputs from other models. If we build a pipeline similar in structure to that of a closed model (using open models), passing outputs across diff stages of agents, we most likely will outperform a singular monolithic agent under similar resource use.
+\newline Main Takeaway: To evaluate agent performance, prior literature relies on standardized code generation and execution benchmarks. SWE-bench \cite{jimenez2024swebench} evaluates agents on real-world repository issue resolution, while SWE-smith \cite{swesmith2025} automates the creation of software engineering tasks. For visual and web-specific workloads, benchmarks such as VibeCodeBench \cite{vibecodebench2026} provide fine-grained execution metrics for multi-file web components. These benchmarks inform our data collection strategy and automated evaluation pipeline.
 
-\section{Experiment Plan}
+\section{Data Requirements and Experiment Plan}
 
-To evaluate the comparative performance between a network of smaller models and a single larger model, we plan to test performance in terms of accuracy, running time, and token use metrics during operation. For three open-source models (Qwen 3, Gemma 4, and Llama 3.2), we will build a network of smaller models with total parameters equal to a single larger version of this model. After this, we will apply both approaches on two open-source code generation benchmarks (Vibe Code Bench and SWE Bench) across all models, recording overall benchmark score, resource/token use, and total runtime per model.
+For three open-source models with multiple parameter size options (Qwen 3, Gemma 4, and Llama 3.2), we will compare a built network of low-parameter models to a single high-parameter version, such that the total number of parameters match. Performance, token use, and runtime will then be evaluated on three open-source code generation benchmarks (Vibe Code Bench, Design2Code, and SWE-bench Verified).
 
-All three result metrics will be clearly graphed for each approach and each model, and we will additionally include accuracy vs. token use and accuracy vs. runtime graphs to demonstrate relative efficiency. Qualitative analysis will be done to determine whether different models or different approaches introduce greater differences in model performance and accuracy during benchmarking. We do not plan to perform statistical analysis because we anticipate each benchmarking run to take a significant amount of real-world time (hours to days), making it unfeasible to generate enough data to perform significance tests.
+These three metrics will be graphed for each approach and model, alongside accuracy vs. token use and accuracy vs. runtime to demonstrate relative efficiency. Qualitative analysis on how model and network type (orchestrated SLM vs LLM) influence model performance and accuracy during benchmarking will be done. We do not plan to perform statistical analysis because we anticipate each benchmarking run to take a significant amount of real-world time (hours to days), making it unfeasible to generate enough data to perform significance tests.
 
-To evaluate agent performance, prior literature relies on standardized code generation and execution benchmarks. SWE-bench \cite{jimenez2024swebench} evaluates agents on real-world repository issue resolution, while SWE-smith \cite{swesmith2025} automates the creation of software engineering tasks. For visual and web-specific workloads, benchmarks such as VibeCodeBench \cite{vibecodebench2026} provide fine-grained execution metrics for multi-file web components. These benchmarks inform our data collection strategy and automated evaluation pipeline.
+% \section{Data Requirements}
 
-\section{Data Requirements}
+% We need two kinds of data: firstly, training data for fine-tuning the SLM agents, and held-out evaluation data for comparing the specialist setup versus the generalist setup.
 
-We need two kinds of data: firstly, training data for fine-tuning the SLM agents, and held-out evaluation data for comparing the specialist setup versus the generalist setup.
+% For fine-tuning, we use SWE-smith, which is a data-generation toolkit that has approximately 50,000 software engineering tasks, obtained from 128 GitHub repositories, including executable environments and approximately 26,000 agent trajectories as well. SWE-smith suits our implementation and debugging agents well, since each example comes with real code, a task description, a patch, and tests. For training specific to web-development, we aim to add a filtered subset of The Stack v2, keeping JavaScript, TypeScript, HTML, CSS, and repositories on common web frameworks. Given that the full dataset is relatively sizable (approximately 67.5 TB, 32.1 TB post-deduplication, and approximately 900B training tokens), we will only utilize a small subset. For certain role-specific examples (planning, UI implementation, debugging, etc.), the data will have to be built by hand or generated synthetically from the given repositories.
 
-For fine-tuning, we use SWE-smith, which is a data-generation toolkit that has approximately 50,000 software engineering tasks, obtained from 128 GitHub repositories, including executable environments and approximately 26,000 agent trajectories as well. SWE-smith suits our implementation and debugging agents well, since each example comes with real code, a task description, a patch, and tests. For training specific to web-development, we aim to add a filtered subset of The Stack v2, keeping JavaScript, TypeScript, HTML, CSS, and repositories on common web frameworks. Given that the full dataset is relatively sizable (approximately 67.5 TB, 32.1 TB post-deduplication, and approximately 900B training tokens), we will only utilize a small subset. For certain role-specific examples (planning, UI implementation, debugging, etc.), the data will have to be built by hand or generated synthetically from the given repositories.
+% For end-to-end evaluation, our main benchmark is Vibe Code Bench, which contains 100 natural-language web application specifications, split into 50 public validation apps and 50 held-out test apps, with 964 browser workflows and 10,131 evaluation substeps. This corresponds to our task very nicely, because the model is required to create a complete, working web app derived from a specification, and grading of the result is done by clicking through it within a browser.
 
-For end-to-end evaluation, our main benchmark is Vibe Code Bench, which contains 100 natural-language web application specifications, split into 50 public validation apps and 50 held-out test apps, with 964 browser workflows and 10,131 evaluation substeps. This corresponds to our task very nicely, because the model is required to create a complete, working web app derived from a specification, and grading of the result is done by clicking through it within a browser.
+% We will supplement this with two narrower, secondary benchmarks. Design2Code (484 real-world webpages, each a screenshot paired with its HTML) lets us evaluate the frontend/UI specialist on its own, and SWE-bench Verified (500 human-validated issue-resolution tasks from real GitHub repositories, graded by whether the generated patch actually fixes the repository) does the same for debugging and repair. SWE-bench Verified is about modifying existing codebases rather than building an app from scratch, so we will not treat it as evidence that the whole pipeline is better. It only answers a narrower question, that is, does specialization improve debugging?
 
-We will supplement this with two narrower, secondary benchmarks. Design2Code (484 real-world webpages, each a screenshot paired with its HTML) lets us evaluate the frontend/UI specialist on its own, and SWE-bench Verified (500 human-validated issue-resolution tasks from real GitHub repositories, graded by whether the generated patch actually fixes the repository) does the same for debugging and repair. SWE-bench Verified is about modifying existing codebases rather than building an app from scratch, so we will not treat it as evidence that the whole pipeline is better. It only answers a narrower question, that is, does specialization improve debugging?
+% None of the evaluation data will overlap with the fine-tuning data. Keeping them separate avoids contamination and keeps the comparison between the specialist pipeline and the generalist baseline fair.
 
-None of the evaluation data will overlap with the fine-tuning data. Keeping them separate avoids contamination and keeps the comparison between the specialist pipeline and the generalist baseline fair.
+For fine-tuning the agents, we use SWE-smith (50,000 tasks, 128 repositories, 26,000 agent trajectories). Each instance is code paired with a task description. This suits our implementation. For web-specific training, we add a subset of The Stack v2, on JavaScript, TypeScript, HTML, and CSS (the full dataset is about 67.5 TB). Specialized examples (planning, UI, etc.) will be synthesized from these repositories.
 
+Evaluation data is separate, to avoid contamination. Here, Vibe Code Bench is the main benchmark, with 100 web app specifications (50 validation, 50 test) and 964 browser workflows. It matches our task since apps are built from a specification and graded by clicking through them in a browser. Design2Code (484 webpage screenshots with their HTML) is tests the UI specialist, and SWE-bench Verified (500 human-validated GitHub issues) tests the debugger. Evaluation and fine-tuning data will not overlap.
 
 \section{Feasibility and Next Steps}
-Several group members have access to UMass infrastructure that provide the compute resources needed to host language models and run benchmarks. Our first experiment will be to prompt the single fine-tuned SLM to implement a few simple web apps. This will involve setting up our software development environment to ensure consistency among group members. We will explore the different packages we need in our environment and use containerization (e.g. Docker, Podman, etc.) for consistency. By the milestone, we will have set up the programming environment on UMass infrastructure with the generalist SLM on it. Additionally, we will have drafted a collection of prompts to provide to the language models to create the web apps. By the final report, we will have finished the development of our pipeline of small fine-tuned language models and we will have run our benchmarks on our pipeline of models and our singular model. The obstacles we are likely to face are likely going to be in the setup of the environment and the orchestration of small language models on the UMass infrastructure. Likely running the models and the benchmarks will require lots of compute and time, which may cause potential issues in our experimentation.
+
+Several group members have access to Unity HPC for the compute resources needed to host language models and run benchmarks. Our first experiment will be to prompt the single fine-tuned SLM to implement a few simple web apps. This will involve setting up our development environment to ensure consistency. We will explore the different packages we need in our environment and use containerization for consistency. By the milestone, we will have set up the programming environment on Unity HPC with the generalist SLM on it. Additionally, we will have drafted a collection of prompts to provide to the language models to create the web apps. By the final report, we will have finished the development of our pipeline of small fine-tuned language models and we will have run our benchmarks on our pipeline of models and our singular model. The obstacles we are likely to face will be in the setup of the environment and the orchestration of small language models in the environment. Likely running the models and the benchmarks will require lots of compute and time, which may cause potential issues in our experimentation.
 
 % BIBLIOGRAPHY 
 \begin{thebibliography}{9}
