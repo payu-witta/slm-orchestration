@@ -84,7 +84,7 @@ def save(fig, name):
 def scoreboard():
     d = load("compare_all.json")
     cells, levels = d["primary"]["cells"], d["levels"]
-    fig, axes = plt.subplots(1, 3, figsize=(W, 9.5 * CM), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(W, 17.5 * CM), sharey=True)
     layout(fig, 2.3, 1.45, wspace=0.06)
     for ax, (fam, label, sizes) in zip(axes, FAMS):
         frame(ax)
@@ -118,7 +118,7 @@ def forest():
             ("Llama 3.2, seed 1234 (both arms at the floor)", pair("compare_all.json", *s1, "llama32:"), "na"), None,
             ("Gemma 4, seed 1234", pair("compare_gemma4_seeds.json", *s1), "first"), ("Gemma 4, seed 4321 (post-hoc)", pair("compare_gemma4_seeds.json", *s2), "second"),
             ("Gemma 4, pooled (post-hoc)", pair("compare_gemma4_pooled.json", *s1), "pooled"), None, ("Gemma 4 base: identical weights in both arms", same, "na")]
-    fig, ax = plt.subplots(figsize=(W, 10.0 * CM))
+    fig, ax = plt.subplots(figsize=(W, 15.5 * CM))
     layout(fig, 2.5, 1.55, left=0.425, right=0.785)
     frame(ax, "x")
     ax.spines["left"].set_visible(False)
@@ -252,7 +252,7 @@ def planner():
 def efficiency():
     d = load("compare_all.json")
     cells, cost = d["primary"]["cells"], d["cost"]
-    fig, axes = plt.subplots(1, 3, figsize=(W, 7.5 * CM), sharey=True, sharex=True)
+    fig, axes = plt.subplots(1, 3, figsize=(W, 17.0 * CM), sharey=True, sharex=True)
     layout(fig, 2.3, 1.6, right=0.99, wspace=0.07)
     marks = dict(zip(CELLS, ["o", "s", "^", "D", "v"]))
     for ax, (fam, label, _) in zip(axes, FAMS):
@@ -273,8 +273,9 @@ def efficiency():
 
 def design2code():
     c = load("d2c_contrasts.json")["official"]["cells"]
-    fig, ax = plt.subplots(figsize=(W, 7.0 * CM))
+    fig, ax = plt.subplots(figsize=(W, 15.0 * CM))
     layout(fig, 1.75, 1.75, left=0.075)
+    zy = -0.75 / (fig.get_figheight() / CM - 3.5)
     frame(ax)
     names = [("gscaf", "G-scaffold (4B)"), ("single", "Single call (4B)"), ("sscaf", "S-scaffold (2B, 2B, 0.8B)")]
     ax.set_xlim(-0.62, 2.45)
@@ -286,8 +287,8 @@ def design2code():
         bars(ax, xs, hs, 0.13, color)
         for x, h, (k, _) in zip(xs, hs, names):
             ax.text(x, h + 0.015, f"{h:.2f}", ha="center", va="bottom", fontsize=11.5, color=INK)
-            ax.text(x, -0.215, str(c[f"{tier}_{k}"]["zero_on_four"]), transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=12, color=INK2)
-    ax.text(0.0, -0.215, "zero pages:", transform=ax.transAxes, ha="left", va="top", fontsize=12, color=INK2)
+            ax.text(x, zy, str(c[f"{tier}_{k}"]["zero_on_four"]), transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=12, color=INK2)
+    ax.text(0.0, zy, "zero pages:", transform=ax.transAxes, ha="left", va="top", fontsize=12, color=INK2)
     ax.set_ylabel("Block-match score")
     title(fig, "Design2Code (Qwen3.5, 100 pages): screenshot to page, official scorer", 0.075)
     h = [Patch(color=BASE, label="Base"), Patch(color=W12, label="W12 teacher data"), Patch(color=FA3, label="Fine-tuned (FA3 v1)")]

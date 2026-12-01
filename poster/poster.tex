@@ -109,44 +109,33 @@ The shaded rows are the \emph{primary contrast}: S-scaffold minus Gs-scaffold. I
 
 \begin{column}{0.318\textwidth}
 
-\subtitle{5. Functional accuracy}
-\includegraphics[width=\linewidth]{figures/scoreboard.pdf}
-\figcap{Mean share of browser workflows passed, per cell and family. Whiskers: 95\% bootstrap intervals over the 35 specs. \textit{f}: cell at the floor.}
-\vspace{0.1cm}
-\begin{itemize}
-\item Fine-tuning lifts the single call where the base is weak: Qwen3.5 4B \emph{+22.0} (lenient parse $+5.8$~$[-3.1, +14.7]$), Llama 3.2 3B \emph{+16.2}. It costs every Gemma 4 cell 13 to 32 points.
-\item After fine-tuning on dataset v1 the scaffold \emph{loses to a single call} of the same larger model: $-16.9$ $[-23.4, -10.7]$ points over families. This is a result about dataset v1 (see 10).
-\item Size beats the role split: the larger model in all roles is $+16.4$ $[+10.3, +22.3]$ above the small one, and the specialists are $-14.0$ $[-19.3, -8.9]$ under the larger model in the same scaffold.
-\end{itemize}
-
-\holine
-
-\subtitle{6. Primary contrast: specialization at fixed size}
+\subtitle{5. Primary contrast: specialization at fixed size}
 \includegraphics[width=\linewidth]{figures/forest.pdf}
 \figcap{Paired difference in pass rate, specialists minus one small model in all roles, with 95\% intervals. The gray band is the same contrast between two cells that load identical weights: the noise of the comparison.}
 \vspace{0.1cm}
 \begin{itemize}
 \item Decision by the rule fixed in advance: \emph{not shown at this sample size}. One evaluable family is above 0 (Gemma 4), one shows no difference (Qwen3.5), Llama 3.2 is at the floor.
 \item A post-hoc second training seed in Gemma 4 keeps the sign at two thirds of the size ($+6.5$~$[-2.3, +15.4]$, includes 0). Pooled: $+8.4$ $[+1.0, +15.9]$. The decision uses first seeds only and is not recomputed.
-\item Pooled over both seeds, the Gemma 4 arms are 17 and 29 points \emph{under their untrained cells}. Under v1 training the role split loses less than the union model. Neither improves (see 10).
+\item Pooled over both seeds, the Gemma 4 arms are 17 and 29 points \emph{under their untrained cells}. Under v1 training the role split loses less than the union model. Neither improves.
 \end{itemize}
 
 \holine
 
-\subtitle{7. Ablation and controls}
-\includegraphics[width=\linewidth]{figures/ablation.pdf}
-\figcap{Qwen3.5 under four training conditions. W12 is our earlier study, trained on teacher-generated apps only. Hatched: dataset v1 with its W12 rows removed.}
+\subtitle{6. Functional accuracy}
+\includegraphics[width=\linewidth]{figures/scoreboard.pdf}
+\figcap{Mean share of browser workflows passed, per cell and family. Whiskers: 95\% bootstrap intervals over the 35 specs. \textit{f}: cell at the floor.}
 \vspace{0.1cm}
 \begin{itemize}
-\item Without the W12 supplement the 4B cells fall \emph{40 points under W12} and below the untrained model. We infer that on this suite the value of v1 lies in its teacher-generated rows.
-\item A second training seed moves a cell by 1 to 7 points. No contrast changes sign: Qwen3.5 stays negative, Gemma 4 (post-hoc seed) stays positive. Both second-seed intervals include 0.
+\item Fine-tuning lifts the single call where the base is weak: Qwen3.5 4B \emph{+22.0} (lenient parse $+5.8$~$[-3.1, +14.7]$), Llama 3.2 3B \emph{+16.2}. It costs every Gemma 4 cell 13 to 32 points.
+\item After fine-tuning on dataset v1 the scaffold \emph{loses to a single call} of the same larger model: $-16.9$ $[-23.4, -10.7]$ points over families. This is a result about dataset v1.
+\item Size beats the role split: the larger model in all roles is $+16.4$ $[+10.3, +22.3]$ above the small one, and the specialists are $-14.0$ $[-19.3, -8.9]$ under the larger model in the same scaffold.
 \end{itemize}
 
 \end{column}
 
 \begin{column}{0.318\textwidth}
 
-\subtitle{8. Efficiency}
+\subtitle{7. Efficiency}
 \includegraphics[width=\linewidth]{figures/efficiency.pdf}
 \figcap{Pass rate against wall-clock time per app for the fine-tuned cells, 105 apps per cell.}
 \vspace{0.1cm}
@@ -157,7 +146,7 @@ The shaded rows are the \emph{primary contrast}: S-scaffold minus Gs-scaffold. I
 
 \holine
 
-\subtitle{9. External evaluation: Design2Code}
+\subtitle{8. External evaluation: Design2Code}
 \includegraphics[width=\linewidth]{figures/design2code.pdf}
 \figcap{Block-match on 100 screenshot-to-page tasks (Qwen3.5). Zero pages score zero on four of five metrics.}
 \vspace{0.1cm}
@@ -167,19 +156,7 @@ The shaded rows are the \emph{primary contrast}: S-scaffold minus Gs-scaffold. I
 
 \holine
 
-\subtitle{10. Diagnosis}
-\includegraphics[width=\linewidth]{figures/planner.pdf}
-\figcap{Left: apps on the default plan after two cut plan calls. Right: pass rate by plan (not randomized). Post-hoc: seed 4321.}
-\vspace{0.1cm}
-\begin{itemize}
-\item \emph{Planner: it learned its target format.} 190 of the 343 Stack v2 planner targets are id lists derived by rule. Fine-tuned planners copy the form and run into the output cap. Apps on the default plan score higher in every Qwen3.5 and Gemma 4 cell.
-\item \emph{Debugger: line-level labels, feature-level bugs.} Fine-tuned debuggers approve 88\% to 100\% of first audits (untrained: 0\% to 42\%), and 26\% to 84\% of the approved small-model apps pass nothing. 77\% of the FAIL examples in v1 name one changed line.
-\item So the contrast measures specialization on v1 data. In Gemma 4, 6.9 of the 10.3 points come from 14 apps with the specialists on the default plan and the union model on its own plan.
-\end{itemize}
-
-\holine
-
-\subtitle{11. Conclusions}
+\subtitle{9. Conclusions}
 \begin{itemize}
 \item Role specialization at fixed model size is \emph{not shown}. One family of two is positive, and that gap is a smaller loss, not a gain.
 \item At a comparable budget one larger model beats three small specialists, and after fine-tuning on dataset v1 a single call beats the scaffold.
