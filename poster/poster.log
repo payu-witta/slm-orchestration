@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.10.4)  1 DEC 2026 16:49
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.10.4)  1 DEC 2026 16:57
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1053,34 +1053,34 @@ LaTeX Font Info:    Font shape `OT1/cmbr/m/it' in size <18.6> not available
 LaTeX Font Info:    Font shape `OT1/cmbr/b/n' in size <14> not available
 (Font)              Font shape `OT1/cmbr/bx/n' tried instead on input line 170.
 
-<figures/efficiency.pdf, id=14, 734.08109pt x 509.30434pt>
-File: figures/efficiency.pdf Graphic file (type pdf)
-<use figures/efficiency.pdf>
-Package pdftex.def Info: figures/efficiency.pdf  used on input line 170.
-(pdftex.def)             Requested size: 731.96548pt x 507.84207pt.
-<figures/scoreboard.pdf, id=15, 734.08109pt x 497.92322pt>
+<figures/scoreboard.pdf, id=14, 734.08109pt x 1032.83498pt>
 File: figures/scoreboard.pdf Graphic file (type pdf)
 <use figures/scoreboard.pdf>
 Package pdftex.def Info: figures/scoreboard.pdf  used on input line 170.
-(pdftex.def)             Requested size: 731.96548pt x 496.49362pt.
+(pdftex.def)             Requested size: 731.96548pt x 1029.86961pt.
 LaTeX Font Info:    Font shape `OT1/cmbr/m/it' in size <14> not available
 (Font)              Font shape `OT1/cmbr/m/sl' tried instead on input line 170.
 
-<figures/forest.pdf, id=16, 734.08109pt x 466.6252pt>
+<figures/forest.pdf, id=15, 734.08109pt x 327.2067pt>
 File: figures/forest.pdf Graphic file (type pdf)
 <use figures/forest.pdf>
 Package pdftex.def Info: figures/forest.pdf  used on input line 170.
-(pdftex.def)             Requested size: 731.96548pt x 465.28546pt.
-<figures/design2code.pdf, id=17, 734.08109pt x 426.79132pt>
+(pdftex.def)             Requested size: 731.96548pt x 326.26724pt.
+<figures/efficiency.pdf, id=16, 734.08109pt x 284.52756pt>
+File: figures/efficiency.pdf Graphic file (type pdf)
+<use figures/efficiency.pdf>
+Package pdftex.def Info: figures/efficiency.pdf  used on input line 170.
+(pdftex.def)             Requested size: 731.96548pt x 283.71063pt.
+<figures/design2code.pdf, id=17, 734.08109pt x 256.0748pt>
 File: figures/design2code.pdf Graphic file (type pdf)
 <use figures/design2code.pdf>
 Package pdftex.def Info: figures/design2code.pdf  used on input line 170.
-(pdftex.def)             Requested size: 731.96548pt x 425.56596pt.
+(pdftex.def)             Requested size: 731.96548pt x 255.33957pt.
  [1
 
 {C:/Users/User/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map} <./style/umass
-seal.png> <./figures/efficiency.pdf> <./figures/scoreboard.pdf> <./figures/fore
-st.pdf> <./figures/design2code.pdf>]
+seal.png> <./figures/scoreboard.pdf> <./figures/forest.pdf> <./figures/efficien
+cy.pdf> <./figures/design2code.pdf>]
 \tf@nav=\write6
 \openout6 = `poster.nav'.
 
@@ -1101,7 +1101,7 @@ Package rerunfilecheck Info: File `poster.out' has not changed.
 Here is how much of TeX's memory you used:
  26617 strings out of 467392
  529195 string characters out of 5415751
- 1021170 words of memory out of 5000000
+ 1021256 words of memory out of 5000000
  55467 multiletter control sequences out of 15000+600000
  637367 words of font info for 72 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1113,7 +1113,7 @@ Here is how much of TeX's memory you used:
 :/Users/User/AppData/Roaming/MiKTeX/fonts/type1/public/hfbright/hfbrsl10.pfb><C
 :/Users/User/AppData/Roaming/MiKTeX/fonts/type1/public/hfbright/hfbrsl17.pfb><C
 :/Users/User/AppData/Roaming/MiKTeX/fonts/type1/public/hfbright/hfbrsy10.pfb>
-Output written on poster.pdf (1 page, 243286 bytes).
+Output written on poster.pdf (1 page, 242627 bytes).
 PDF statistics:
  130 PDF objects out of 1000 (max. 8388607)
  3 named destinations out of 1000 (max. 500000)

@@ -20,7 +20,6 @@ INK, INK2, MUTED, GRID, AXIS = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c
 CM = 1 / 2.54
 W = 25.8 * CM
 CELLS = ["G-single", "G-scaffold", "S-scaffold", "Gs-scaffold", "S-single"]
-SHORT = ["G-\nsingle", "G-\nscaf.", "S-\nscaf.", "Gs-\nscaf.", "S-\nsingle"]
 FAMS = [("qwen35", "Qwen3.5", "4B | 2B, 2B, 0.8B"), ("llama32", "Llama 3.2", "3B | 1B x 3"), ("gemma4", "Gemma 4", "E4B | E2B x 3")]
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 13.5, "axes.titlesize": 14, "axes.labelsize": 13.5, "xtick.labelsize": 12.5,
@@ -84,13 +83,14 @@ def save(fig, name):
 def scoreboard():
     d = load("compare_all.json")
     cells, levels = d["primary"]["cells"], d["levels"]
-    fig, axes = plt.subplots(1, 3, figsize=(W, 17.5 * CM), sharey=True)
-    layout(fig, 2.3, 1.45, wspace=0.06)
+    fig, axes = plt.subplots(3, 1, figsize=(W, 36.3 * CM))
+    layout(fig, 2.3, 0.9, hspace=0.32)
     for ax, (fam, label, sizes) in zip(axes, FAMS):
         frame(ax)
         ax.set_xlim(-0.6, 4.6)
         ax.set_ylim(0, 100)
-        ax.set_xticks(range(5), SHORT)
+        ax.set_xticks(range(5), CELLS)
+        ax.set_ylabel("Workflow pass rate (%)")
         ax.set_title(f"{label}  ({sizes})", fontsize=13, color=INK, pad=6)
         for off, tier, color in ((-0.19, "", BASE), (0.19, "-fa3", FA3)):
             ks = [f"{fam}:{c}{tier}" for c in CELLS]
@@ -98,7 +98,6 @@ def scoreboard():
             bars(ax, xs, [100 * cells[k]["mean_rate"] for k in ks], 0.34, color)
             whisk(ax, xs, [100 * cells[k]["ci95"][0] for k in ks], [100 * cells[k]["ci95"][1] for k in ks])
             floors(ax, xs, ks, cells, levels, 2.5)
-    axes[0].set_ylabel("Workflow pass rate (%)")
     title(fig, "Functional accuracy on 35 dev specs: untrained against fine-tuned", 0.072)
     h = [Patch(color=BASE, label="Base (untrained)"), Patch(color=FA3, label="Fine-tuned (FA3 v1)"), Line2D([], [], color=INK, linewidth=1.1, label="95% CI over specs"),
          Line2D([], [], linestyle="none", marker="$f$", color=INK2, markersize=8, label="cell at the floor")]
@@ -118,7 +117,7 @@ def forest():
             ("Llama 3.2, seed 1234 (both arms at the floor)", pair("compare_all.json", *s1, "llama32:"), "na"), None,
             ("Gemma 4, seed 1234", pair("compare_gemma4_seeds.json", *s1), "first"), ("Gemma 4, seed 4321 (post-hoc)", pair("compare_gemma4_seeds.json", *s2), "second"),
             ("Gemma 4, pooled (post-hoc)", pair("compare_gemma4_pooled.json", *s1), "pooled"), None, ("Gemma 4 base: identical weights in both arms", same, "na")]
-    fig, ax = plt.subplots(figsize=(W, 16.4 * CM))
+    fig, ax = plt.subplots(figsize=(W, 11.5 * CM))
     layout(fig, 2.5, 1.55, left=0.425, right=0.785)
     frame(ax, "x")
     ax.spines["left"].set_visible(False)
@@ -252,7 +251,7 @@ def planner():
 def efficiency():
     d = load("compare_all.json")
     cells, cost = d["primary"]["cells"], d["cost"]
-    fig, axes = plt.subplots(1, 3, figsize=(W, 17.9 * CM), sharey=True, sharex=True)
+    fig, axes = plt.subplots(1, 3, figsize=(W, 10.0 * CM), sharey=True, sharex=True)
     layout(fig, 2.3, 1.6, right=0.99, wspace=0.07)
     marks = dict(zip(CELLS, ["o", "s", "^", "D", "v"]))
     for ax, (fam, label, _) in zip(axes, FAMS):
@@ -273,7 +272,7 @@ def efficiency():
 
 def design2code():
     c = load("d2c_contrasts.json")["official"]["cells"]
-    fig, ax = plt.subplots(figsize=(W, 15.0 * CM))
+    fig, ax = plt.subplots(figsize=(W, 9.0 * CM))
     layout(fig, 1.75, 1.75, left=0.075)
     zy = -0.75 / (fig.get_figheight() / CM - 3.5)
     frame(ax)

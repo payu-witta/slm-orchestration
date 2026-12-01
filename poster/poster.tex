@@ -110,25 +110,22 @@ The shaded rows are the \emph{primary contrast}: S-scaffold minus Gs-scaffold. I
 
 \begin{column}{0.318\textwidth}
 
-\subtitle{5. Efficiency}
-\includegraphics[width=\linewidth]{figures/efficiency.pdf}
-\figcap{Pass rate against wall-clock time per app for the fine-tuned cells, 105 apps per cell.}
-\vspace{0.1cm}
-\begin{itemize}
-\item The most accurate fine-tuned cell in every family is the \emph{single call of the larger model}. No scaffold cell beats it at any cost.
-\item The specialists are the most expensive cell: served as three separate full models, not as adapters on one base, they hold the GPU 1.6 to 3.0 times as long as the larger model in the scaffold.
-\end{itemize}
-
-\holine
-
-\subtitle{6. Functional accuracy}
+\subtitle{5. Functional accuracy}
 \includegraphics[width=\linewidth]{figures/scoreboard.pdf}
-\figcap{Mean share of browser workflows passed, per cell and family. Whiskers: 95\% bootstrap intervals over the 35 specs. \textit{f}: cell at the floor.}
+\figcap{Mean share of browser workflows passed per cell, one panel per family. Whiskers: 95\% bootstrap intervals over the 35 specs. \textit{f}: cell at the floor.}
 \vspace{0.1cm}
 \begin{itemize}
 \item Fine-tuning lifts the single call where the base is weak: Qwen3.5 4B \emph{+22.0} (lenient parse $+5.8$~$[-3.1, +14.7]$), Llama 3.2 3B \emph{+16.2}. It costs every Gemma 4 cell 13 to 32 points.
 \item After fine-tuning on dataset v1 the scaffold \emph{loses to a single call} of the same larger model: $-16.9$ $[-23.4, -10.7]$ points over families. This is a result about dataset v1.
 \item Size beats the role split: the larger model in all roles is $+16.4$ $[+10.3, +22.3]$ above the small one, and the specialists are $-14.0$ $[-19.3, -8.9]$ under the larger model in the same scaffold.
+\end{itemize}
+
+\holine
+
+\subtitle{6. Conclusions}
+\begin{itemize}
+\item Role specialization at fixed model size is \emph{not shown}. One family of two is positive, and that gap is a smaller loss, not a gain.
+\item At a comparable budget one larger model beats three small specialists, and after fine-tuning on dataset v1 a single call beats the scaffold.
 \end{itemize}
 
 \end{column}
@@ -147,20 +144,23 @@ The shaded rows are the \emph{primary contrast}: S-scaffold minus Gs-scaffold. I
 
 \holine
 
-\subtitle{8. External evaluation: Design2Code}
+\subtitle{8. Efficiency}
+\includegraphics[width=\linewidth]{figures/efficiency.pdf}
+\figcap{Pass rate against wall-clock time per app for the fine-tuned cells, 105 apps per cell.}
+\vspace{0.1cm}
+\begin{itemize}
+\item The most accurate fine-tuned cell in every family is the \emph{single call of the larger model}. No scaffold cell beats it at any cost.
+\item The specialists are the most expensive cell: served as three separate full models, not as adapters on one base, they hold the GPU 1.6 to 3.0 times as long as the larger model in the scaffold.
+\end{itemize}
+
+\holine
+
+\subtitle{9. External evaluation: Design2Code}
 \includegraphics[width=\linewidth]{figures/design2code.pdf}
 \figcap{Block-match on 100 screenshot-to-page tasks (Qwen3.5). Zero pages score zero on four of five metrics.}
 \vspace{0.1cm}
 \begin{itemize}
 \item Training on v1 costs the 4B model \emph{0.45 to 0.53} on four of five metrics. More than half of its pages are cut at the token limit, mostly one line repeated.
-\end{itemize}
-
-\holine
-
-\subtitle{9. Conclusions}
-\begin{itemize}
-\item Role specialization at fixed model size is \emph{not shown}. One family of two is positive, and that gap is a smaller loss, not a gain.
-\item At a comparable budget one larger model beats three small specialists, and after fine-tuning on dataset v1 a single call beats the scaffold.
 \end{itemize}
 
 \end{column}

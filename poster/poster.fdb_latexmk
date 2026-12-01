@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796161798.85724 "poster.tex" "poster.pdf" "poster" 1796161800.95177 0
+["pdflatex"] 1796162249.45996 "poster.tex" "poster.pdf" "poster" 1796162251.50654 0
   "C:/Program Files/MiKTeX/fonts/tfm/public/amsfonts/cmextra/cmex9.tfm" 1234365220 996 a18840b13b499c08ac2de96a99eda4bc ""
   "C:/Program Files/MiKTeX/fonts/tfm/public/cm/cmex10.tfm" 1136765053 992 662f679a0b3d2d53c1b94050fdaa3f50 ""
   "C:/Program Files/MiKTeX/fonts/tfm/public/cm/cmr10.tfm" 1136765053 1296 45809c5a464d5f32c8f98ba97c1bb47f ""
@@ -207,14 +207,14 @@
   "C:/Users/User/AppData/Roaming/MiKTeX/tex/latex/translator/translator-numbers-dictionary-English.dict" 1622471508 1638 2bf1a1dea98f8a4d28033fce76e9cc67 ""
   "C:/Users/User/AppData/Roaming/MiKTeX/tex/latex/translator/translator-theorem-dictionary-English.dict" 1622471508 3523 1f9d9b91f7d78b73e74c7e97bca30fb0 ""
   "C:/Users/User/AppData/Roaming/MiKTeX/tex/latex/translator/translator.sty" 1622471510 8765 56d370785f0143111ff9898b5adfe08e ""
-  "figures/design2code.pdf" 1796161733.19602 23428 72e08947b151f1c736692799661b2a49 ""
-  "figures/efficiency.pdf" 1796161732.91829 23376 15c648f8e9b572badc74b369abdefa0f ""
-  "figures/forest.pdf" 1796161731.90904 23332 28a52de821e47add0940f5556fb71832 ""
-  "figures/scoreboard.pdf" 1796161731.54969 30676 4e34b11650af74756dbb72e6a6e92cc4 ""
-  "poster.aux" 1796161800.56757 757 f38ac21fb65bc2b823750570f8ed6995 "pdflatex"
-  "poster.nav" 1796161800.57023 307 9e520c26371a1250ff9fc1fe87f9c655 "pdflatex"
-  "poster.out" 1796161800.24634 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "poster.tex" 1796161795.56378 9331 3940b415a813483ac6f3e77257e0bd41 ""
+  "figures/design2code.pdf" 1796162248.59009 23428 c2cb44db7260964635dfba8dcf3f8671 ""
+  "figures/efficiency.pdf" 1796162248.31586 23188 9e0b34920949cbab4bb04faeb85803b4 ""
+  "figures/forest.pdf" 1796162247.38239 23321 433686907664eaf64c97d973a552106f ""
+  "figures/scoreboard.pdf" 1796162247.05512 30205 4073650e8e6416d80f50625576373290 ""
+  "poster.aux" 1796162251.11581 757 f38ac21fb65bc2b823750570f8ed6995 "pdflatex"
+  "poster.nav" 1796162251.12391 307 9e520c26371a1250ff9fc1fe87f9c655 "pdflatex"
+  "poster.out" 1796162250.79547 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "poster.tex" 1796162218.36216 9341 4848585865edf17665ad74573cf7454f ""
   "style/fa3poster.sty" 1795485369.8864 2601 adbe48ed13a025c76b7d08428617d58e ""
   "style/umassseal.png" 1795484669.56989 123486 145e132c506c49924c745657e1edf183 ""
   (generated)
