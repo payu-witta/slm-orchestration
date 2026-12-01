@@ -67,7 +67,7 @@ Agent frameworks split software work into roles (MetaGPT), small models can be f
 
 \subtitle{3. Five configurations, three model families}
 \vspace{0.1cm}
-{\renewcommand{\arraystretch}{1.2}
+{\renewcommand{\arraystretch}{1.2}\centering
 \begin{tabular}{@{}>{\bfseries}l l l@{}}
 \rowcolor{lightblue!55} Cell & Who fills the roles & Trained on \\
 G-single & larger model, one call & whole apps \\
@@ -78,12 +78,12 @@ S-single & small model, one call & whole apps \\
 \end{tabular}
 
 \vspace{0.35cm}
-\begin{tabular}{@{}>{\bfseries}l l l l@{}}
-\rowcolor{lightblue!55} Family & Larger & Specialists & Parameters, specialists / larger \\
-Qwen3.5 & 4B & 2B, 2B, 0.8B & 1.07 \\
-Llama 3.2 & 3B & 1B, 1B, 1B & 1.15 \\
-Gemma 4 & E4B & E2B, E2B, E2B & 1.86 loaded, 1.47 effective \\
-\end{tabular}
+\begin{tabular}{@{}>{\bfseries}l l l@{}}
+\rowcolor{lightblue!55} Family & Larger & Specialists \\
+Qwen3.5 & 4B & 2B, 2B, 0.8B \\
+Llama 3.2 & 3B & 1B, 1B, 1B \\
+Gemma 4 & E4B & E2B, E2B, E2B \\
+\end{tabular}\par
 }
 
 \vspace{0.3cm}
@@ -110,14 +110,13 @@ The shaded rows are the \emph{primary contrast}: S-scaffold minus Gs-scaffold. I
 
 \begin{column}{0.318\textwidth}
 
-\subtitle{5. Primary contrast: specialization at fixed size}
-\includegraphics[width=\linewidth]{figures/forest.pdf}
-\figcap{Paired difference in pass rate, specialists minus one small model in all roles, with 95\% intervals. The gray band is the same contrast between two cells that load identical weights: the noise of the comparison.}
+\subtitle{5. Efficiency}
+\includegraphics[width=\linewidth]{figures/efficiency.pdf}
+\figcap{Pass rate against wall-clock time per app for the fine-tuned cells, 105 apps per cell.}
 \vspace{0.1cm}
 \begin{itemize}
-\item Decision by the rule fixed in advance: \emph{not shown at this sample size}. One evaluable family is above 0 (Gemma 4), one shows no difference (Qwen3.5), Llama 3.2 is at the floor.
-\item A post-hoc second training seed in Gemma 4 keeps the sign at two thirds of the size ($+6.5$~$[-2.3, +15.4]$, includes 0). Pooled: $+8.4$ $[+1.0, +15.9]$. The decision uses first seeds only and is not recomputed.
-\item Pooled over both seeds, the Gemma 4 arms are 17 and 29 points \emph{under their untrained cells}. Under v1 training the role split loses less than the union model. Neither improves.
+\item The most accurate fine-tuned cell in every family is the \emph{single call of the larger model}. No scaffold cell beats it at any cost.
+\item The specialists are the most expensive cell: served as three separate full models, not as adapters on one base, they hold the GPU 1.6 to 3.0 times as long as the larger model in the scaffold.
 \end{itemize}
 
 \holine
@@ -136,13 +135,14 @@ The shaded rows are the \emph{primary contrast}: S-scaffold minus Gs-scaffold. I
 
 \begin{column}{0.318\textwidth}
 
-\subtitle{7. Efficiency}
-\includegraphics[width=\linewidth]{figures/efficiency.pdf}
-\figcap{Pass rate against wall-clock time per app for the fine-tuned cells, 105 apps per cell.}
+\subtitle{7. Primary contrast: specialization at fixed size}
+\includegraphics[width=\linewidth]{figures/forest.pdf}
+\figcap{Paired difference in pass rate, specialists minus one small model in all roles, with 95\% intervals. The gray band is the same contrast between two cells that load identical weights: the noise of the comparison.}
 \vspace{0.1cm}
 \begin{itemize}
-\item The most accurate fine-tuned cell in every family is the \emph{single call of the larger model}. No scaffold cell beats it at any cost.
-\item The specialists are the most expensive cell: served as three separate full models, not as adapters on one base, they hold the GPU 1.6 to 3.0 times as long as the larger model in the scaffold.
+\item Decision by the rule fixed in advance: \emph{not shown at this sample size}. One evaluable family is above 0 (Gemma 4), one shows no difference (Qwen3.5), Llama 3.2 is at the floor.
+\item A post-hoc second training seed in Gemma 4 keeps the sign at two thirds of the size ($+6.5$~$[-2.3, +15.4]$, includes 0). Pooled: $+8.4$ $[+1.0, +15.9]$. The decision uses first seeds only and is not recomputed.
+\item Pooled over both seeds, the Gemma 4 arms are 17 and 29 points \emph{under their untrained cells}. Under v1 training the role split loses less than the union model. Neither improves.
 \end{itemize}
 
 \holine
@@ -161,8 +161,6 @@ The shaded rows are the \emph{primary contrast}: S-scaffold minus Gs-scaffold. I
 \begin{itemize}
 \item Role specialization at fixed model size is \emph{not shown}. One family of two is positive, and that gap is a smaller loss, not a gain.
 \item At a comparable budget one larger model beats three small specialists, and after fine-tuning on dataset v1 a single call beats the scaffold.
-\item \emph{Likely cause: a train-serve mismatch.} Role targets are reconstructed from finished code, not recorded from the running pipeline. We infer this without an intervention.
-\item Limits: one dataset version, dev set only, mostly one training seed, Llama 3.2 at the floor.
 \end{itemize}
 
 \end{column}

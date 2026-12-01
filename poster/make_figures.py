@@ -118,7 +118,7 @@ def forest():
             ("Llama 3.2, seed 1234 (both arms at the floor)", pair("compare_all.json", *s1, "llama32:"), "na"), None,
             ("Gemma 4, seed 1234", pair("compare_gemma4_seeds.json", *s1), "first"), ("Gemma 4, seed 4321 (post-hoc)", pair("compare_gemma4_seeds.json", *s2), "second"),
             ("Gemma 4, pooled (post-hoc)", pair("compare_gemma4_pooled.json", *s1), "pooled"), None, ("Gemma 4 base: identical weights in both arms", same, "na")]
-    fig, ax = plt.subplots(figsize=(W, 15.5 * CM))
+    fig, ax = plt.subplots(figsize=(W, 16.4 * CM))
     layout(fig, 2.5, 1.55, left=0.425, right=0.785)
     frame(ax, "x")
     ax.spines["left"].set_visible(False)
@@ -252,7 +252,7 @@ def planner():
 def efficiency():
     d = load("compare_all.json")
     cells, cost = d["primary"]["cells"], d["cost"]
-    fig, axes = plt.subplots(1, 3, figsize=(W, 17.0 * CM), sharey=True, sharex=True)
+    fig, axes = plt.subplots(1, 3, figsize=(W, 17.9 * CM), sharey=True, sharex=True)
     layout(fig, 2.3, 1.6, right=0.99, wspace=0.07)
     marks = dict(zip(CELLS, ["o", "s", "^", "D", "v"]))
     for ax, (fam, label, _) in zip(axes, FAMS):
