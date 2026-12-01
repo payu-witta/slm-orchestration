@@ -1,0 +1,112 @@
+{
+ "dev-qwen35-fa3-colab|G-scaffold": {
+  "own": [
+   87,
+   0.2742474001094691
+  ],
+  "default": [
+   18,
+   0.5191798941798942
+  ]
+ },
+ "dev-qwen35-fa3-colab|Gs-scaffold": {
+  "own": [
+   62,
+   0.11927803379416284
+  ],
+  "default": [
+   43,
+   0.1624861572535991
+  ]
+ },
+ "dev-qwen35-fa3-colab|S-scaffold": {
+  "own": [
+   76,
+   0.060432330827067664
+  ],
+  "default": [
+   29,
+   0.14088669950738916
+  ]
+ },
+ "dev-qwen35-fa3s2-colab|G-scaffold": {
+  "own": [
+   94,
+   0.2693515704154002
+  ],
+  "default": [
+   11,
+   0.42619047619047623
+  ]
+ },
+ "dev-qwen35-fa3s2-colab|Gs-scaffold": {
+  "own": [
+   64,
+   0.09821428571428571
+  ],
+  "default": [
+   41,
+   0.14274099883855984
+  ]
+ },
+ "dev-qwen35-fa3s2-colab|S-scaffold": {
+  "own": [
+   65,
+   0.06461538461538462
+  ],
+  "default": [
+   40,
+   0.14946428571428572
+  ]
+ },
+ "dev-gemma4-fa3-colab|G-scaffold": {
+  "own": [
+   97,
+   0.4283873343151694
+  ],
+  "default": [
+   8,
+   0.4642857142857143
+  ]
+ },
+ "dev-gemma4-fa3-colab|Gs-scaffold": {
+  "own": [
+   41,
+   0.0524390243902439
+  ],
+  "default": [
+   64,
+   0.2933965773809524
+  ]
+ },
+ "dev-gemma4-fa3-colab|S-scaffold": {
+  "own": [
+   48,
+   0.2035714285714286
+  ],
+  "default": [
+   57,
+   0.3862781954887218
+  ]
+ },
+ "dev-gemma4-fa3s2-colab|Gs-scaffold": {
+  "own": [
+   49,
+   0.1704081632653061
+  ],
+  "default": [
+   56,
+   0.361968537414966
+  ]
+ },
+ "dev-gemma4-fa3s2-colab|S-scaffold": {
+  "own": [
+   43,
+   0.17004429678848282
+  ],
+  "default": [
+   62,
+   0.45424347158218126
+  ]
+ }
+}

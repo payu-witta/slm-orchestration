@@ -1,0 +1,367 @@
+\documentclass[11pt]{article}
+\usepackage{graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage{times}
+\usepackage{abstract}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries}
+  {\thesection.}{0.5em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{2pt}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlist{nosep,leftmargin=1.4em}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\ci}[3]{$#1$ [$#2$, $#3$]}
+\newcommand{\fl}{$^{f}$}
+\newcommand{\nev}{not evaluable}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Specialized Multi-Agent Orchestration vs Generalist SLMs for End-to-End Web Development\par}
+  \vspace{1em}
+
+  Omar Osman, Payu Wittawatolarn, Jonathan Coombs, Albert Young, Vutjiya Senabunyarithi
+
+  \vspace{0.5em}
+\end{center}
+
+\begin{abstract}
+A recent position holds that agentic systems should be built from small language models specialized for narrow sub-tasks. We test one form of that claim for generating small static web apps from a natural-language specification: three role-specialized small models (planner, coder, debugger) in a fixed scaffold against one model at a comparable parameter budget, in three model families (Qwen3.5, Gemma 4, Llama 3.2), with and without LoRA fine-tuning, under a decision rule fixed before any full training run. On 35 development specifications graded by scripted browser workflows, the specialization hypothesis is \emph{not shown at this sample size}: the primary contrast is positive in one family, shows no difference in one and is not evaluable in one. Larger effects appear in the mean over families: the specialists lose to the larger model in the same scaffold ($-14.0$ points), model size matters more than the role split ($+16.4$), and after fine-tuning the scaffold loses to a single call of the same model ($-16.9$). A failure analysis points to our training data as the likely cause: fine-tuned planners loop until the token limit, and fine-tuned debuggers approve almost everything they audit.
+\end{abstract}
+
+\section{Introduction}
+
+Building a working web application from a natural-language specification takes planning, coding and debugging. Agent frameworks split such work into roles \cite{hong2024metagpt}, small language models (SLMs) can be fine-tuned for agent steps \cite{chen2023fireact}, and a recent position paper argues that agentic systems should be built from many specialized SLMs, which suffice for narrow sub-tasks and are cheaper to serve \cite{belcak2025small}. If that holds, a team of small specialists should match or beat one larger generalist at the same parameter budget.
+
+\textbf{Task.} Given a specification $S$, one paragraph that describes a small static web app, a system returns the files of the app (HTML, CSS and JavaScript, no build step). The output is scored by the share of scripted browser workflows derived from $S$ that pass on it. \textbf{Research question.} At a comparable parameter budget, does a planner, coder, debugger pipeline of role-specialized small models build better static web apps than one model, when all are fine-tuned on the same data?
+
+Our proposal compared a pipeline of specialists with one generalist, which changes three things at once: specialization, model size, and the use of a scaffold. We therefore evaluate five configurations per model family, in three families and in an untrained and a LoRA fine-tuned tier, and fix one primary contrast before any full training run: three role specialists against one small model in all roles, trained on the union of the role data. Model size is the same in both arms, except that the Qwen3.5 specialist debugger is a smaller model.
+
+By the rule fixed in advance, the specialization hypothesis is \emph{not shown at this sample size}. In the one family where the primary contrast is positive (Gemma 4), both arms sit 17 to 29 points under their untrained cells (17.3 and 28.7, pooled over two training seeds), so the supported statement is that the role-split system lost less than the union system under our training data. The larger effects are that one larger model beats the specialists in the same scaffold and that, after fine-tuning, a single call beats the scaffold. We contribute a controlled five-cell design, results in three families with a negative primary result reported plainly, and a failure analysis of what the primary contrast measures. All results on our suite are development-set results. A sealed final set exists and was never opened.
+
+\section{Related Work}
+
+\textbf{Role decomposition.} MetaGPT \cite{hong2024metagpt} assigns the stages of software development to role-playing agents that exchange structured artifacts, and Mixture-of-Agents \cite{wang2025mixture} aggregates the answers of several models in layers. Both report gains with large models, and neither holds the parameter budget fixed.
+
+\textbf{Fine-tuning small models for agent steps.} FireAct \cite{chen2023fireact} fine-tunes language models on agent trajectories and reports that they outperform their prompted versions as agents. Belcak et al.\ \cite{belcak2025small} argue that SLMs are capable enough and more economical for many invocations in agentic systems, a position our study tests narrowly. Our training is FireAct-inspired in one respect, step-level fine-tuning in the agent's own serving prompts. Unlike FireAct, our rows are role-level supervised pairs reconstructed mostly from finished code, not recorded agent transcripts with reasoning traces.
+
+\textbf{Data and benchmarks.} Our training data comes from SWE-smith \cite{yang2025swesmith}, which synthesizes issue-resolution tasks of the kind SWE-bench \cite{jimenez2024swebench} evaluates, and from The Stack v2 \cite{lozhkov2024stack}. Design2Code \cite{si2025design2code}, which scores the conversion of a webpage screenshot into code, is our external test. Vibe Code Bench \cite{tran2026vibe}, the main benchmark named in our proposal, grades end-to-end web apps with a browser agent. We could not run it: when we checked, only one of its specifications was public, no evaluator code was released, and its grader is a paid model-driven browser agent. We built an internal browser-workflow suite in its place. Prior work does not separate the role split from model size or from the scaffold at fixed budget and training data, which our five-cell design does.
+
+\section{Data}
+
+\textbf{Training data (dataset v1).} All fine-tuned checkpoints are trained on the same episodes: a task followed by steps of four kinds (a plan, a code file, an observation about an attempt, a repair). Each step is rendered into the exact prompt that the frozen pipeline sends for that role at inference. This gives role-level supervised pairs: 385 planner rows, 964 coder rows and 6,780 debugger rows (2,895 audits and 3,885 fixes), plus 413 whole-app rows for the single-call cells. The union file for the one-model scaffold cells is exactly the three role files together (8,129 rows). There are three sources.
+\begin{itemize}
+\item \emph{The Stack v2} \cite{lozhkov2024stack}, 3,889 of the 8,129 role rows: 358 person-written, permissively licensed static web apps and pages (299 interactive apps, 59 static pages) that load in a browser without page errors. A 27B model of the Qwen3.5 family wrote the task text from the finished app, and the plan was derived from the code by rule.
+\item \emph{SWE-smith} \cite{yang2025swesmith} JavaScript and TypeScript instances, 3,369 rows for the debugger only: real library code with a procedural single-file mutation, a model-written issue text, and the unmodified upstream file as the target.
+\item A capped \emph{supplement} from our earlier pilot study, called W12 here, 871 rows: apps written by the 27B teacher, 12\% to 33\% of the completion tokens of each file.
+\end{itemize}
+
+\textbf{Labels, filtering, partitions.} A target becomes a label only with evidence, for example an injected bug must change measured behavior. A row is kept only if it fits the serving context and the role's output cap in the tokenizers of all three families, so every family trains on the same rows. A model judge compared the Stack apps with the reserved list of evaluation concepts, unsure cases were dropped, and 135 of 493 candidate episodes were removed in total. Training and validation rows (824 for the union file) are split by source repository. A later audit found no training specification that duplicates or nearly duplicates a development specification.
+
+\textbf{Evaluation data.} Our internal suite reserves 80 app concepts, 35 for development and 45 for a final set. A specification is one paragraph that names every control and output of a small app. It comes with scripted browser workflows (declarative steps such as fill, click and reload with checks on the visible page), a hand-written reference app, and known-bad mutations of that app which the workflows must catch. The development set has 35 specifications and 215 workflows. The final set is sealed: it was never opened, listed or run, so every number from this suite is a development-set number. Design2Code is evaluated on a fixed subset of 100 of its pages.
+
+\section{Methods and Experimental Setup}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=0.5cm, font=\small,
+  role/.style={draw, thick, rounded corners=2pt, fill=black!7, minimum height=0.7cm, minimum width=1.9cm, align=center},
+  io/.style={draw, rounded corners=2pt, minimum height=0.7cm, minimum width=1.5cm, align=center},
+  flow/.style={-{Latex[length=2mm]}, thick},
+  note/.style={font=\footnotesize, align=center, text=black!75}]
+\node[io] (spec) {Spec $S$};
+\node[role, right=of spec] (plan) {Planner};
+\node[role, right=of plan] (code) {Coder};
+\node[role, right=of code] (dbg) {Debugger};
+\node[io, right=of dbg] (app) {App files};
+\node[io, right=of app, minimum width=2.6cm] (grade) {Browser workflows};
+\draw[flow] (spec) -- (plan);
+\draw[flow] (plan) -- (code);
+\draw[flow] (code) -- (dbg);
+\draw[flow] (dbg) -- (app);
+\draw[flow] (app) -- (grade);
+\node[note, below=0.06cm of plan] {file list, contract\\two tries, then a default plan};
+\node[note, below=0.06cm of code] {one file\\per call};
+\node[note, below=0.06cm of dbg] {audit: PASS or FAIL\\FAIL starts a repair round};
+\node[note, below=0.06cm of grade] {workflow pass rate};
+\end{tikzpicture}
+\caption{The scaffold: a frozen three-role pipeline, identical for every scaffold cell. Each role has its own prompt and can be called several times (5.1 to 5.8 model calls per app on average in the fine-tuned tier). The single-call baseline returns all files in one reply.}
+\label{fig:scaffold}
+\end{figure}
+
+\textbf{Scaffold.} The scaffold (Figure~\ref{fig:scaffold}) was frozen before the study and is byte-identical for every cell. The planner returns a JSON plan under a strict schema: the file list, the purpose of each file and a shared contract. If the plan call fails twice, for example because the reply is cut at its cap of 1,536 tokens, the pipeline continues with a built-in default plan. The coder writes one file per call, given the specification, the plan and the files so far. The debugger audits the app and answers PASS or FAIL, and after a FAIL it writes corrected files (a repair round).
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Left: the five cells run in every family and tier. Right: model sizes and the three specialists against the larger model, as a parameter ratio (loaded on the GPU, and effective, without the per-layer embedding tables of Gemma 4) and in measured weight memory, for the untrained files (merged fine-tuned Gemma 4 checkpoints: 1.861 and 1.473).}
+\label{tab:cells}
+\makebox[\linewidth]{%
+\begin{tabular}[t]{@{}lll@{}}
+\toprule
+Cell & Who fills the roles & Fine-tuned on \\
+\midrule
+G-single & larger model, one call & whole apps \\
+G-scaffold & larger model, all roles & all role rows \\
+S-scaffold & three small specialists & one role each \\
+Gs-scaffold & small model, all roles & all role rows \\
+S-single & small model, one call & whole apps \\
+\bottomrule
+\end{tabular}\hfill
+\begin{tabular}[t]{@{}lllccc@{}}
+\toprule
+Family & Larger & Specialists & Loaded & Effective & Memory, GiB \\
+\midrule
+Qwen3.5 & 4B & 2B, 2B, 0.8B & 1.074 & 1.074 & 7.94 against 8.55 \\
+Llama 3.2 & 3B & 1B, 1B, 1B & 1.154 & 1.154 & 6.04 against 6.96 \\
+Gemma 4 & E4B & E2B, E2B, E2B & 1.855 & 1.467 & 14.17 against 26.55 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Cells, families, baselines.} Table~\ref{tab:cells} lists the five cells. G-single, the larger model in one call, is the simple baseline, S-scaffold is the proposed system, and Gs-scaffold and S-single are controls at specialist size. The primary contrast is S-scaffold minus Gs-scaffold: the same training rows, split by role or not, at the same model size. In Qwen3.5 the size is fixed for the planner and coder only, because the specialist debugger is the 0.8B model and the union model is 2B. The families are Qwen3.5 \cite{qwen35}, Llama 3.2 \cite{llama32} and Gemma 4 \cite{gemma4}. The budgets are comparable, not equal. E2B is the smallest Gemma 4 model, so Gemma 4 is read one-sidedly where its specialists meet the E4B model: a specialist loss counts against specialization, a win would not count for it.
+
+\textbf{Training and tiers.} One recipe is used for all 21 checkpoints, seven per family (three specialists, plus a union model and a whole-app model at each size): LoRA \cite{hu2022lora} with rank 16 (alpha 32, dropout 0.05) on the attention and MLP projections, loss on completion tokens only, learning rate $10^{-4}$, gradient accumulation 8, 2 epochs, training seed 1234. The final adapter is merged and served, nothing is selected on development pass rates, and the validation loss selects nothing. Every cell is run in the untrained \emph{base} tier and in the fine-tuned tier, labeled FA3 v1 after the project's internal name. Qwen3.5 has three more tiers: the W12 checkpoints of our pilot (teacher-written apps only), a second training seed (4321) of the scaffold checkpoints, and checkpoints trained without the W12 supplement. After the first-seed results had been seen, we also retrained the four Gemma 4 E2B checkpoints of the primary contrast with seed 4321, a post-hoc replication that is labeled as such wherever it appears.
+
+\textbf{Evaluation protocol.} Every cell generates 105 apps (35 specifications, 3 inference seeds) at temperature 0.2 with thinking mode off, served with vLLM 0.32.0 \cite{kwon2023vllm} on one A100 80\,GB GPU with 8 requests in flight (8K context for scaffold models, 16K for single calls). A frozen grader runs the workflows in a headless Chromium browser. The metric is the mean per-spec workflow pass rate. Intervals are 95\% percentile bootstrap intervals over specifications (10,000 resamples), and contrasts are paired per-spec differences. A lenient re-parse of single-call replies is a secondary analysis named in the plan. Training ran on Colab A100 GPUs and on the university cluster. Design2Code was run for Qwen3.5 only (three cells, three tiers, one generation per page and cell at temperature 0, official metric code, paired bootstrap over pages).
+
+\textbf{Rules fixed in advance.} The analysis plan, a dated internal document and not a public registration, took its final form before any full training run.
+\begin{itemize}
+\item \emph{Decision rule.} The specialization hypothesis is supported if the primary contrast is positive with a 95\% interval that excludes 0 in at least two evaluable families, refuted for this setup if it is negative with such an interval in at least two, and otherwise not shown at this sample size.
+\item \emph{Floor rule.} A cell is at the floor when its mean pass rate is below 5\% or more than 80\% of its apps pass no workflow. A contrast with both arms at the floor is not evaluable and is left out of cross-family means.
+\item \emph{Reading.} An interval that contains 0 is reported as no difference shown at this sample size. A debugger is called inert in a cell when fewer than 10\% of runs enter a repair round.
+\end{itemize}
+
+\section{Results and Analysis}
+
+\subsection{Functional accuracy and the primary contrast}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Functional accuracy on the 35 development specifications: mean per-spec workflow pass rate in percent with 95\% bootstrap intervals, 105 apps per cell. \fl\ marks a cell at the floor.}
+\label{tab:scoreboard}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Family, tier & G-single & G-scaffold & S-scaffold & Gs-scaffold & S-single \\
+\midrule
+Qwen3.5 base & 31.3 [20.9, 42.2] & 44.6 [35.4, 54.1] & 6.9 [2.8, 12.5]\fl & 9.0 [4.5, 15.4] & 3.0 [1.2, 5.1]\fl \\
+Qwen3.5 W12 & 61.4 [50.8, 71.6] & 57.3 [46.7, 67.6] & 21.8 [13.6, 30.8] & not trained & 20.6 [12.9, 29.1] \\
+Qwen3.5 FA3 v1 & 53.3 [42.2, 64.3] & 31.6 [22.0, 41.8] & 8.3 [4.2, 12.7]\fl & 13.7 [6.7, 21.8] & 19.6 [11.8, 28.2] \\
+Qwen3.5 FA3 v1, seed 2 & not run & 28.6 [19.5, 38.1] & 9.7 [4.1, 17.1] & 11.6 [6.0, 18.3] & not run \\
+Qwen3.5 FA3 v1, no supplement & 21.1 [13.2, 29.9] & 17.4 [11.2, 24.4] & 5.4 [2.2, 9.6]\fl & not run & 4.8 [2.1, 7.8]\fl \\
+\midrule
+Llama 3.2 base & 0.6 [0.0, 1.6]\fl & 10.0 [5.3, 15.1] & 0.8 [0.2, 1.6]\fl & 1.4 [0.4, 2.8]\fl & 1.4 [0.3, 2.9]\fl \\
+Llama 3.2 FA3 v1 & 16.8 [9.3, 25.4] & 9.5 [4.6, 15.6] & 3.6 [1.4, 6.3]\fl & 1.5 [0.6, 2.6]\fl & 1.9 [0.1, 4.5]\fl \\
+\midrule
+Gemma 4 base & 77.4 [69.0, 85.7] & 61.4 [49.0, 73.6] & 49.3 [39.5, 58.8] & 52.3 [41.8, 62.9] & 51.9 [42.6, 61.6] \\
+Gemma 4 FA3 v1 & 64.8 [54.1, 74.8] & 43.1 [32.5, 53.4] & 30.3 [23.4, 37.5] & 19.9 [13.0, 27.4] & 34.2 [24.0, 44.8] \\
+Gemma 4 FA3 v1, seed 2 (post-hoc) & not run & not run & 33.8 [24.7, 43.3] & 27.3 [19.8, 35.1] & not run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:scoreboard} gives every cell. The families differ widely in level: untrained Gemma 4 E4B reaches 77.4\% in one call, while Llama 3.2 is at the floor in most cells and decides nothing. Fine-tuning on dataset v1 lifts the single call of Qwen3.5 4B by \ci{+22.0}{+11.0}{+33.8} points and of Llama 3.2 3B by \ci{+16.2}{+8.8}{+24.7}, and it lowers every Gemma 4 cell by 12.6 to 32.3 points. The Qwen3.5 gain depends on the parser: under the lenient re-parse the untrained 4B single call rises from 31.3\% to 47.5\% [38.5, 56.7] and the gain is \ci{+5.8}{-3.1}{+14.7}, no difference shown. No other single-call cell of the base, W12 and first-seed fine-tuned tiers changes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/forest.pdf}
+\caption{Primary contrast (S-scaffold minus Gs-scaffold, fine-tuned tier) per family and training seed, with 95\% intervals. Only the first seeds enter the decision rule. The Gemma 4 second seed and pooled rows are a post-hoc replication. The gray band is the same contrast between two cells that load identical weights.}
+\label{fig:forest}
+\end{figure}
+
+\textbf{Primary contrast.} Figure~\ref{fig:forest} shows the primary contrast, specialization at fixed model size (in Qwen3.5 for the planner and coder only). In Qwen3.5 it is \ci{-5.4}{-12.3}{+0.9} points (specifications won, lost, tied: 8, 12, 15), no difference shown. In Llama 3.2 both arms are at the floor, so it is not evaluable. In Gemma 4 it is \ci{+10.3}{+1.6}{+18.8} (21, 11, 3), specialists higher with an interval that excludes 0. One evaluable family is above 0 and none is below. The rule needs two, so the decision is \emph{not shown at this sample size}. It is computed from the first seeds only and is not recomputed with post-hoc data.
+
+\textbf{Post-hoc replication in Gemma 4.} With a second training seed the contrast keeps its sign at two thirds of the size, \ci{+6.5}{-2.3}{+15.4}, and pooled over both seeds it is \ci{+8.4}{+1.0}{+15.9}. That is at the edge of what this contrast can resolve: in the Gemma 4 base tier both cells load identical weights, and the same contrast reads \ci{-3.0}{-10.2}{+5.0}, about 8 points of noise at this sample size.
+
+\textbf{What the Gemma 4 result supports.} The supported statement is that the role-split system lost less than the union system under v1 training. It is not evidence that role specialization improves the system. Both arms are far under their untrained cells ($-19.0$ and $-32.3$ points in the first seed, $-17.3$ and $-28.7$ pooled) and under both single-call cells, and on fully solved specifications the difference is \ci{+2.9}{-1.9}{+8.6}. In 57 and 64 of the 105 apps of the two arms both plan calls were cut and the pipeline's default plan was used, so in more than half of the apps no trained planner is compared. The contrast depends heavily on which apps escape to the default plan (Table~\ref{tab:split}): in the first seed, 6.9 of the 10.3 points come from the 14 apps in which the specialists ran on the default plan (53.3\%) and the union model on its own plan (1.2\%). With the planner held equal by the default plan the specialists lead by 5.8 and 12.8 points, about 9 points over the 82 apps of both seeds. That is the nearest the data comes to comparing coder and debugger alone, and it is not a controlled contrast.
+
+\begin{table}[t]
+\centering\small
+\caption{Gemma 4, fine-tuned tier: the 105 paired apps of each training seed by the plan each arm ran on (\emph{own}: written by the cell's planner, \emph{default}: the fallback plan). Pass rates in percent. Descriptive, conditioned on an outcome of the treatment.}
+\label{tab:split}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{First seed (1234)} & \multicolumn{4}{c}{Second seed (4321, post-hoc)} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+S-scaffold plan / Gs-scaffold plan & Apps & S & Gs & Diff. & Apps & S & Gs & Diff. \\
+\midrule
+default / default & 43 & 33.8 & 28.0 & $+5.8$ & 39 & 46.8 & 34.0 & $+12.8$ \\
+default / own & 14 & 53.3 & 1.2 & $+52.1$ & 23 & 43.1 & 12.3 & $+30.8$ \\
+own / default & 21 & 18.1 & 32.1 & $-14.0$ & 17 & 13.0 & 41.2 & $-28.2$ \\
+own / own & 27 & 22.1 & 7.3 & $+14.8$ & 26 & 19.6 & 21.2 & $-1.6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Secondary contrasts and robustness}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Secondary contrasts in the fine-tuned tier (FT): paired differences in points with 95\% intervals, no multiplicity correction. Rows 1 to 5: system under the budget, size at fixed training, scaffold at fixed model (larger, then small), system against the single call. Means are per specification over the evaluable families, then bootstrapped. Gemma 4 is read one-sidedly in rows 1 and 5. Lenient re-parse, Qwen3.5 in row 6: \ci{+5.8}{-3.1}{+14.7}.}
+\label{tab:secondary}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Contrast & Qwen3.5 & Llama 3.2 & Gemma 4 & Mean over families \\
+\midrule
+S-scaffold minus G-scaffold & \ci{-23.4}{-32.8}{-14.1} & \ci{-5.9}{-11.6}{-1.1} & \ci{-12.8}{-23.5}{-2.4} & \ci{-14.0}{-19.3}{-8.9} \\
+G-scaffold minus Gs-scaffold & \ci{+17.9}{+7.8}{+27.7} & \ci{+8.0}{+3.2}{+13.9} & \ci{+23.2}{+10.5}{+36.2} & \ci{+16.4}{+10.3}{+22.3} \\
+G-scaffold minus G-single & \ci{-21.7}{-33.3}{-10.1} & \ci{-7.3}{-16.5}{+1.9} & \ci{-21.7}{-32.6}{-10.0} & \ci{-16.9}{-23.4}{-10.7} \\
+Gs-scaffold minus S-single & \ci{-5.9}{-12.8}{+1.0} & \nev & \ci{-14.3}{-24.1}{-5.0} & \ci{-10.1}{-16.9}{-3.7} \\
+S-scaffold minus G-single & \ci{-45.1}{-55.5}{-34.8} & \ci{-13.2}{-20.2}{-6.9} & \ci{-34.6}{-44.1}{-24.1} & \ci{-31.0}{-37.4}{-24.4} \\
+\midrule
+FT minus base, G-single & \ci{+22.0}{+11.0}{+33.8} & \ci{+16.2}{+8.8}{+24.7} & \ci{-12.6}{-24.9}{-1.1} & \ci{+8.5}{+1.4}{+15.6} \\
+FT minus base, G-scaffold & \ci{-13.0}{-25.4}{-0.9} & \ci{-0.4}{-6.9}{+6.7} & \ci{-18.3}{-31.3}{-5.0} & \ci{-10.6}{-17.9}{-3.7} \\
+FT minus base, S-scaffold & \nev & \nev & \ci{-19.0}{-28.9}{-9.4} & one family \\
+FT minus base, Gs-scaffold & \ci{+4.7}{-4.2}{+13.2} & \nev & \ci{-32.3}{-44.6}{-20.0} & \ci{-13.8}{-22.3}{-6.0} \\
+FT minus base, S-single & \ci{+16.6}{+8.7}{+25.4} & \nev & \ci{-17.7}{-28.7}{-7.0} & \ci{-0.6}{-8.3}{+7.4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three secondary contrasts (Table~\ref{tab:secondary}) are larger than the primary one in the mean over families. \emph{The specialists lose to the larger model in the same scaffold} by \ci{-14.0}{-19.3}{-8.9} points, and the interval excludes 0 in each family. \emph{Model size matters more than the role split}: the larger model in all roles is \ci{+16.4}{+10.3}{+22.3} above the small model in all roles at the same training, again with every family interval above 0. \emph{After fine-tuning on dataset v1 the scaffold loses to a single call of the same model}, by \ci{-16.9}{-23.4}{-10.7} for the larger model and \ci{-10.1}{-16.9}{-3.7} for the small one (two families). Here two per-family intervals include 0: Llama 3.2 for the larger model and Qwen3.5 for the small one. This result is about dataset v1, not about scaffolds in general: the roles are trained on gold upstream artifacts and evaluated on their own pipeline's outputs, a chain the single-call cells do not have. In the untrained tier the scaffold helps Llama 3.2 3B (\ci{+9.3}{+5.1}{+14.2}), shows no difference for Qwen3.5 4B and hurts Gemma 4 E4B (\ci{-16.1}{-28.3}{-4.3}).
+
+\textbf{Robustness in Qwen3.5.} A second training seed moves each cell by 1 to 3 points and changes no rank. The primary contrast stays negative with an interval that includes 0 (\ci{-1.9}{-10.1}{+6.4}, pooled \ci{-3.6}{-10.0}{+2.3}), and the large effects repeat. Without the W12 supplement every cell is far under its W12 counterpart ($-40.3$ and $-39.9$ points for the two 4B cells, $-15.9$ and $-16.4$ for the two 2B cells), both 4B cells fall under the untrained model ($-10.2$ and $-27.2$), and the single-call gains of v1 over base disappear. Our reading, which no experiment isolated, is that on this suite the value of dataset v1 lies in its teacher-written rows.
+
+\subsection{Failure analysis}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/planner.pdf}
+\caption{Planner failure. Left: share of the 105 apps per scaffold cell (G, Gs, S) that lost both plan calls and ran on the default plan. Right: pass rate of all fine-tuned apps on the default plan against all apps on a fine-tuned plan (not randomized).}
+\label{fig:planner}
+\end{figure}
+
+\textbf{Planner: looping and the default-plan fallback.} After fine-tuning, both plan calls are cut at the token limit in 8 to 64 of the 105 apps of a scaffold cell (64 and 57 in the two small-model cells of Gemma 4), against 0 to 6 in the same untrained cells (Figure~\ref{fig:planner}, left). The cut plans are loops: the planner gets stuck listing element ids inside the plan's contract field, for example \texttt{input, input2, input3} and on up to \texttt{input313}. The likely source is the data. Of the 343 Stack v2 planner targets, 190 have a contract that is a mechanically derived id list, while the teacher-written targets are prose. In Gemma 4 none of 315 untrained plans has an id-list contract, and 44 of 48 completed fine-tuned S-scaffold plans do. Apps on the default plan score higher than apps on a plan of the fine-tuned planner in every Qwen3.5 and Gemma 4 scaffold cell (Figure~\ref{fig:planner}, right), for example 38.6\% over 57 apps against 20.4\% over 48 apps for Gemma 4 S-scaffold. The comparison is not randomized, so this is circumstantial evidence.
+
+\textbf{Debugger: inert after fine-tuning.} Fine-tuned debuggers approve 88\% to 100\% of the apps they audit at the first audit (from 69 of 78 to 56 of 56). Of the approved apps in the six small-model cells, between 20 of 76 (Gemma 4 S-scaffold) and 47 of 56 (Llama 3.2 Gs-scaffold) pass no workflow. Runs that enter a repair round fall from 15 to 95 of 105 in the untrained cells to 6 to 14 of 105 after fine-tuning. By the rule fixed in advance the debugger is inert in five of the nine fine-tuned scaffold cells (all three of Gemma 4, two of Qwen3.5), and those cells are read as planner plus coder. The audit labels are balanced (45\% PASS). The FAIL targets name line-level defects in otherwise complete programs, for example \emph{line 19 has a wrong operator or condition}, and 77\% name exactly one line. Our reading, not tested by an intervention, is that apps written by a small model fail differently, with missing or miswired features, which the training never labels FAIL.
+
+Both arms of the primary contrast use a planner and a debugger trained on these rows. That the two defects explain the weak fine-tuned scaffolds is our inference and was not tested by an intervention. The contrast answers the question fixed in advance for dataset v1 and says little about role specialization in general.
+
+\begin{table}[b]
+\centering\small
+\caption{Design2Code, Qwen3.5 only: mean Block score over the frozen 100 pages with the official metric code, one generation per page and cell (higher is better). In parentheses: pages that score zero on four of the five metrics.}
+\label{tab:d2c}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Cell & Base & W12 & FA3 v1 \\
+\midrule
+G-scaffold (4B) & 0.838 (2) & 0.854 (3) & 0.384 (56) \\
+Single call (4B) & 0.779 (11) & 0.604 (27) & 0.329 (63) \\
+S-scaffold (2B, 2B, 0.8B) & 0.538 (36) & 0.760 (17) & 0.461 (48) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Efficiency}
+
+% figures/efficiency.pdf (pass rate against wall time) is built by make_figures.py and left out for space
+
+The three specialists hold 1.07 to 1.86 times the loaded parameters of the larger model and need more weight memory in every family (Table~\ref{tab:cells}). Without the debugger, which is inert in the fine-tuned S-scaffold cells of Qwen3.5 and Gemma 4, the loaded ratio is 0.895, 0.769 and 1.236. In every family the highest mean pass rate of the fine-tuned tier belongs to the single call of the larger model, and no fine-tuned scaffold cell reaches it at any cost. S-scaffold is the most expensive cell in every family. With 8 apps in flight on one A100 it takes 38.6, 45.0 and 97.1 seconds per app against 16.9, 32.9 and 16.2 for G-single, and its three servers hold the GPU 1.6 to 3.0 times as long as G-scaffold (904, 817 and 1,673 GPU-seconds against 414, 521 and 551) for a lower pass rate. In single-stream latency, measured on 10 ungraded apps per cell with one seed and no interval, a fine-tuned scaffold app takes 0.7 to 0.9 times the single call of the larger model in Qwen3.5, 1.8 to 3.1 times in Llama 3.2 and 1.6 to 2.0 times in Gemma 4.
+
+\subsection{External evaluation}
+
+\textbf{Design2Code.} Design2Code results exist for Qwen3.5 only (Table~\ref{tab:d2c}). Training on dataset v1 costs the 4B model 0.45 to 0.53 on four of the five metrics (Block, Text, Position, Color). On Block the fine-tuned G-scaffold is \ci{-0.454}{-0.544}{-0.362} below its untrained cell and the fine-tuned single call \ci{-0.450}{-0.552}{-0.345}. No generation error occurred. Every page at zero in the fine-tuned tier has a call cut at the token limit, and most cut files are one line repeated to the limit, which we read as the planner's looping failure in the coder and single-call roles. Inside the fine-tuned tier the specialists have the highest means (S-scaffold minus single call \ci{+0.132}{+0.024}{+0.240} on Block). That is the 4B cells falling further, not the specialists improving: S-scaffold does not beat its own untrained cell (\ci{-0.078}{-0.192}{+0.036}) and stays far under the untrained 4B scaffold (0.461 against 0.838).
+
+\textbf{SWE-bench Verified.} We also ran the debugger role on SWE-bench Verified \cite{jimenez2024swebench} under a modified protocol (not an official SWE-bench result): the model gets the issue and the one file that the reference fix edits, and rewrites it with our unchanged fix prompt. This covers 272 of the 500 instances (one edited file of at most 12,000 tokens). The other 228 count as unresolved. Grading used the official images and grading code under Apptainer, which matched the official Docker harness on all 47 pilot patches compared. The untrained larger models resolve 67 (Qwen3.5), 69 (Gemma 4) and 16 (Llama 3.2) instances, 13.4\%, 13.8\% and 3.2\% of the 500, and the same models fine-tuned on dataset v1 resolve 53, 43 and 13 (paired exact tests, 266 instances with valid controls: $p=0.036$, $<0.001$, $0.45$). With the audit call first, fine-tuned checkpoints report no issue in 78\% to 100\% of files, against 0.4\% to 65\% untrained, though every file contains the reported bug.
+
+\textbf{Web-Bench.} Web-Bench \cite{xu2025webbench} was not run.
+
+\section{Discussion and Conclusion}
+
+\textbf{The research question.} Under the rule fixed in advance, role specialization is not shown at this sample size. One of two evaluable families is positive, and there the gap is a smaller loss, not a gain. The practical question has a clearer answer: at a comparable parameter budget one larger model beat three small specialists in the same scaffold in all three families, and model size moved the pass rate more than the role split did.
+
+\textbf{What was unexpected, and why.} Against the expectation of our proposal, the scaffold lost to the single call after fine-tuning, and Gemma 4, strong without training, lost 12.6 to 32.3 points in every cell. Our inference, which no intervention tested, is that the training data and not the scaffold idea is responsible: plans derived by rule from finished code appear to teach the planner to emit id lists, and audit labels built from line-level mutations appear to teach the debugger to approve apps whose defects are missing features.
+
+\textbf{Implications and future work.} For a practitioner with a fixed memory budget, our results give no reason to replace one model by three smaller role specialists for this task. For the position that agentic systems should be built from specialized SLMs, the study is neither a confirmation nor a refutation, because on our reading two systems that share a defective planner mostly measure how that defect lands in each arm. A fixed-plan evaluation, with the planner call of both arms replaced by the default plan, would isolate coder and debugger specialization, and a second dataset version with teacher-style planner targets and FAIL labels from generated apps would test the scaffold result with role data that matches inference. The sealed final set remains for one confirmatory run.
+
+\clearpage
+\section{Limitations and Ethics Statement}
+
+\textbf{Limitations.}
+\begin{itemize}
+\item All results on our internal suite are on its 35 development specifications, and the Design2Code results are on a 100-page subset of that benchmark. The sealed final set was never opened. Training apps that matched a development or final concept were dropped by a judged filter, and no data or checkpoint choice used development pass rates. Overlap with the sealed final set was not audited, and similarity was measured on words only.
+\item There is one training seed everywhere except the Qwen3.5 scaffold checkpoints and the post-hoc Gemma 4 replication. Both robustness controls exist for Qwen3.5 only.
+\item Llama 3.2 is at the floor in most cells and decides nothing. Two families are evaluable for the primary contrast, and the decision rule needs two positive families.
+\item The pipeline, the prompts, the teacher data and the grader were built around Qwen3.5. The other families test transfer and are not independent replications.
+\item The parameter budgets are not equal (1.07, 1.15, 1.47 to 1.86).
+\item The Stack task texts were written after the fact by a model, the plans are mechanical, the SWE-smith bugs are synthetic one-file mutations, and the concept filter used one model judge without a second rater.
+\item The planner and debugger defects of dataset v1 are in every fine-tuned scaffold cell. Our explanations for them, and the reading that they cause the weak fine-tuned scaffolds, were not tested by an intervention. The split by plan outcome conditions on an outcome of the treatment.
+\item Every role is trained on gold upstream artifacts and evaluated on its own pipeline's outputs. The single-call cells have no such chain, so the scaffold's loss to the single call after fine-tuning is a result about dataset v1. Its per-family interval includes 0 for Llama 3.2 (larger model) and for Qwen3.5 (small model).
+\item In Qwen3.5 the primary contrast is not at fixed size in the debugger role (0.8B against 2B). In every family the specialists carry three adapters against one. The union model sees the same rows and epochs in one adapter, and its training file is 84.2\% debugger tokens (Gemma 4 tokenizer).
+\item The single-call cells depend on the reply parser. Under the secondary lenient re-parse the untrained Qwen3.5 4B single call is 47.5\% instead of 31.3\%, and its gain from fine-tuning is \ci{+5.8}{-3.1}{+14.7} instead of \ci{+22.0}{+11.0}{+33.8}. The cross-family means that include this cell use the primary parser.
+\item Same-genre apps (quiz, to-do list, counter, calculator) exist in the training data, which can raise fine-tuned cells against untrained ones. No training specification duplicates or nearly duplicates a development specification (largest TF-IDF cosine 0.140).
+\item Design2Code was run for Qwen3.5 only, with one generation per page and cell. Its scorer has small render noise: the largest change between two scoring passes is 0.0001 on a set mean in the official scoring, and no reading changes. Web-Bench was not run. Vibe Code Bench, the main benchmark of our proposal, was not run.
+\item The latency measurements use 10 apps per cell and one seed and carry no interval.
+\item The analysis plan is a dated internal document and was not registered publicly. Two dated deviations from it were recorded: browser crashes caused by an app's own files count as failed workflows after two isolated regrades (two apps, no-supplement tier), and because the Design2Code scoring passes were not byte-identical, the first pass is the score of record and the second a check. The Gemma 4 second seed was decided after the first-seed result was known.
+\end{itemize}
+
+\textbf{Ethics.} The training data is public source code under permissive licenses (The Stack v2 and SWE-smith) and apps generated by an open-weight model. We applied a license filter and kept the provenance of every row. We have not published any dataset or checkpoint. The Stack v2 and the Llama 3.2 weights are gated, and their terms were accepted by a team member. The study involves no human subjects. Code written by small models is often wrong, as our pass rates show, and generated web apps can contain security faults, so such output should be reviewed and tested before any use. A broader risk of role-specialized pipelines is misplaced trust in an automated reviewer: our fine-tuned debuggers approved 88\% to 100\% of the apps they audited, and many of the approved apps passed no workflow (20 of 76 to 47 of 56 in the small-model cells). An approval from a model in the loop is not evidence of correctness.
+
+\section{Contributions}
+
+\todo{Describe each member's actual contribution: Omar Osman, Payu Wittawatolarn, Jonathan Coombs, Albert Young, Vutjiya Senabunyarithi. The sources available for this draft do not record who did what.}
+
+\todo{Decide whether to add an acknowledgment of AI tool use. The course policy allows AI tools in all capacities and asks for no disclosure.}
+
+\begin{thebibliography}{15}
+\raggedright
+
+\bibitem{hong2024metagpt} Sirui Hong et al. MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. \textit{ICLR}, 2024.
+
+\bibitem{chen2023fireact} Baian Chen, Chang Shu, Ehsan Shareghi, Nigel Collier, Karthik Narasimhan, and Shunyu Yao. FireAct: Toward Language Agent Fine-tuning. \textit{arXiv preprint arXiv:2310.05915}, 2023.
+
+\bibitem{belcak2025small} Peter Belcak et al. Small Language Models are the Future of Agentic AI. \textit{arXiv preprint arXiv:2506.02153}, 2025.
+
+\bibitem{wang2025mixture} Junlin Wang, Jue Wang, Ben Athiwaratkun, Ce Zhang, and James Zou. Mixture-of-Agents Enhances Large Language Model Capabilities. \textit{ICLR}, 2025.
+
+\bibitem{jimenez2024swebench} Carlos E. Jimenez et al. SWE-bench: Can Language Models Resolve Real-World GitHub Issues? \textit{ICLR}, 2024.
+
+\bibitem{yang2025swesmith} John Yang et al. SWE-smith: Scaling Data for Software Engineering Agents. \textit{arXiv preprint arXiv:2504.21798}, 2025.
+
+\bibitem{lozhkov2024stack} Anton Lozhkov et al. StarCoder 2 and The Stack v2: The Next Generation. \textit{arXiv preprint arXiv:2402.19173}, 2024.
+
+\bibitem{si2025design2code} Chenglei Si, Yanzhe Zhang, Ryan Li, Zhengyuan Yang, Ruibo Liu, and Diyi Yang. Design2Code: Benchmarking Multimodal Code Generation for Automated Front-End Engineering. \textit{NAACL}, 2025.
+
+\bibitem{tran2026vibe} Hung Tran, Langston Nashold, Rayan Krishnan, Antoine Bigeard, and Alex Gu. Vibe Code Bench: Evaluating AI Models on End-to-End Web Application Development. \textit{arXiv preprint arXiv:2603.04601}, 2026.
+
+\bibitem{xu2025webbench} Kai Xu, YiWei Mao, XinYi Guan, and ZiLong Feng. Web-Bench: A LLM Code Benchmark Based on Web Standards and Frameworks. \textit{arXiv preprint arXiv:2505.07473}, 2025.
+
+\bibitem{qwen35} Qwen Team. Qwen3.5 model weights (\texttt{Qwen/Qwen3.5-4B}, \texttt{Qwen3.5-2B}, \texttt{Qwen3.5-0.8B}, \texttt{Qwen3.5-27B-FP8}). Hugging Face, \url{https://huggingface.co/Qwen}.
+
+\bibitem{llama32} Meta. Llama 3.2 model weights (\texttt{meta-llama/Llama-3.2-3B-Instruct}, \texttt{Llama-3.2-1B-Instruct}). Hugging Face, \url{https://huggingface.co/meta-llama}.
+
+\bibitem{gemma4} Google. Gemma 4 model weights (\texttt{google/gemma-4-E4B-it}, \texttt{gemma-4-E2B-it}). Hugging Face, \url{https://huggingface.co/google}.
+
+\bibitem{hu2022lora} Edward J. Hu et al. LoRA: Low-Rank Adaptation of Large Language Models. \textit{ICLR}, 2022.
+
+\bibitem{kwon2023vllm} Woosuk Kwon et al. Efficient Memory Management for Large Language Model Serving with PagedAttention. \textit{SOSP}, 2023.
+
+\end{thebibliography}
+
+\end{document}

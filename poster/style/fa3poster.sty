@@ -1,0 +1,57 @@
+\ProvidesPackage{style/fa3poster}
+\useinnertheme{rectangles}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\geometry{papersize={84.1cm,59.4cm},hmargin=1.6cm,top=0cm,bottom=0cm}
+
+\renewcommand{\normalsize}{\fontsize{18.6}{22.6}\selectfont}
+\renewcommand{\small}{\fontsize{16}{19.6}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{14}{17}\selectfont}
+\renewcommand{\scriptsize}{\fontsize{12}{14.5}\selectfont}
+\renewcommand{\large}{\fontsize{23}{28}\selectfont}
+\renewcommand{\Large}{\fontsize{28}{34}\selectfont}
+\renewcommand{\LARGE}{\fontsize{35}{42}\selectfont}
+\renewcommand{\huge}{\fontsize{42}{50}\selectfont}
+\renewcommand{\Huge}{\fontsize{50}{58}\selectfont}
+\normalsize
+
+\definecolor{po}{RGB}{136,28,28}
+\definecolor{subtitlecolor}{rgb}{0.1,0.1,0.5}
+\definecolor{riceblue}{RGB}{0,59,117}
+\definecolor{lightblue}{RGB}{149,167,217}
+\definecolor{verylightblue}{RGB}{226,233,251}
+\definecolor{verylightgray}{gray}{0.93}
+\definecolor{ink2}{RGB}{82,81,78}
+\definecolor{cbase}{RGB}{42,120,214}
+\definecolor{cwtw}{RGB}{27,175,122}
+\definecolor{cfa}{RGB}{235,104,52}
+
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{}
+\setbeamertemplate{itemize item}{\textcolor{ink2}{\rule[0.25ex]{5pt}{5pt}}}
+\setbeamertemplate{itemize subitem}{\textcolor{ink2}{\rule[0.25ex]{4pt}{4pt}}}
+\setlength{\leftmargini}{0.75em}
+\setlength{\leftmarginii}{0.9em}
+
+\newlength{\headerheight}
+\setlength{\headerheight}{7.0cm}
+\newlength{\footerheight}
+\setlength{\footerheight}{0.9cm}
+
+\newcommand{\posterheader}[3]{%
+\begin{tikzpicture}[remember picture,overlay]
+\fill[po] (current page.north west) rectangle ([yshift=-\headerheight]current page.north east);
+\node[anchor=west,text=white,text width=68cm,inner sep=0pt,align=left] at ([xshift=1.6cm,yshift=-0.5\headerheight]current page.north west)
+  {{\huge\bfseries #1\par}\vspace{0.4cm}{\large\bfseries #2\par}\vspace{0.2cm}{\normalsize #3\par}};
+\node[anchor=east,inner sep=0pt] at ([xshift=-1.6cm,yshift=-0.5\headerheight]current page.north east) {\includegraphics[height=5.2cm]{style/umassseal}};
+\fill[po] (current page.south west) rectangle ([yshift=\footerheight]current page.south east);
+\end{tikzpicture}}
+
+\renewcommand{\subtitle}[1]{{\large\bfseries\color{subtitlecolor}#1\par}\vspace{0.18cm}}
+\newcommand{\holine}{\vspace{0.24cm}\hrule height 2.2pt\vspace{0.26cm}}
+\renewcommand{\emph}[1]{\textbf{\textcolor{po}{#1}}}
+\newcommand{\figcap}[1]{\vspace{0.05cm}{\footnotesize\color{ink2}#1\par}}
+\newcommand{\sw}[1]{\textcolor{#1}{\rule[0.05ex]{1.1ex}{1.1ex}}}
