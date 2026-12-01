@@ -94,7 +94,8 @@ The shaded rows are the \emph{primary contrast}: S-scaffold minus Gs-scaffold. I
 \subtitle{4. Training and evaluation}
 \begin{itemize}
 \item \textbf{Dataset v1}: role-level pairs in the pipeline's own prompts. Planner 385 rows, coder 964, debugger 6,780, whole app 413.
-\item \textbf{Sources}: 358 person-written web apps and pages from The Stack v2 (task texts written by a model, plans derived by rule), SWE-smith JavaScript and TypeScript bug fixes for the debugger, and a capped supplement of teacher-generated apps from our earlier study W12 (12\% to 33\% of the tokens).
+\item \textbf{Sources}: 358 person-written web apps and pages from The Stack v2 (task texts written by a model, plans derived by rule), SWE-smith JavaScript and TypeScript bug fixes for the debugger, and a capped supplement of teacher-generated apps (12\% to 33\% of the tokens).
+% \item \textbf{Sources}: 358 person-written web apps and pages from The Stack v2 (task texts written by a model, plans derived by rule), SWE-smith JavaScript and TypeScript bug fixes for the debugger, and a capped supplement of teacher-generated apps from our earlier study W12 (12\% to 33\% of the tokens).
 \item \textbf{Training}: LoRA rank 16, 2 epochs, one recipe for every checkpoint. Tiers: untrained (base) and fine-tuned.
 \item \textbf{Evaluation}: 35 app specifications with scripted browser workflows, 3 inference seeds, 105 apps per cell. Metric: mean share of workflows passed per spec. 95\% bootstrap intervals over specs, paired differences.
 \item \textbf{Fixed in advance}: specialization is supported only if the primary contrast is above 0 with an interval excluding 0 in at least two evaluable families. A cell is at the floor (\textit{f}) when its mean is under 5\% or over 80\% of its apps pass nothing. Two arms at the floor are not evaluable.
