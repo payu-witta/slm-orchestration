@@ -50,7 +50,15 @@
 \end{center}
 
 \begin{abstract}
-A recent position holds that agentic systems should be built from small language models specialized for narrow sub-tasks. We test one form of that claim for generating small static web apps from a natural-language specification: three role-specialized small models (planner, coder, debugger) in a fixed scaffold against one model at a comparable parameter budget, in three model families (Qwen3.5, Gemma 4, Llama 3.2), with and without LoRA fine-tuning, under a decision rule fixed before any full training run. On 35 development specifications graded by scripted browser workflows, the specialization hypothesis is \emph{not shown at this sample size}: the primary contrast is positive in one family, shows no difference in one and is not evaluable in one. Larger effects appear in the mean over families: the specialists lose to the larger model in the same scaffold ($-14.0$ points), model size matters more than the role split ($+16.4$), and after fine-tuning the scaffold loses to a single call of the same model ($-16.9$). Our diagnosis points to a mismatch as the likely cause: the roles are trained on targets reconstructed from finished code, then must work on another model's output in a live pipeline.
+Recent work on agentic systems hypothesize that systems comprised of an ensemble of smaller language models to accomplish specialized subtasks are more effective than a singular larger-parametered language model. 
+We investigated the claim in the context of generative-AI-assisted software engineering. To be more specific, small, basic, static web applications, initialized from a singular natural language prompt. 
+In our trial, we compare three special-role small models, comprised of a planner, a coder, and a debugger. The ensemble were placed in a fixed scaffold, and compared against one model at a comparable parameter budget, using three model families: Qwen3.5, Llama 3.2, and Gemma 4. 
+This process is repeated with and without LoRA fine-tuning, fixed beneath a decision rule that was fixed prior to any full training run. 
+On 35 development specifications graded by scripted browser workflows, the specialization hypothesis did not manifest at our sample size. The performance comparison is positive in a singular model family, equal in the second, and not determinable in the last. 
+We determine the following findings in our experiment: 
+1- The specialists show a difference of -14.0 points to the larger model in the same scaffold. 
+2- The size of the model was more significant than the role split (+16.4). 
+3- After fine-tuning, the scaffold lost to a singular call of the same model (-16.9). According to our diagnosis, the reason for this was that the roles are trained on targets reconstructed from finished code, then were required to work on another model's output in a live pipeline.
 \end{abstract}
 
 \section{Introduction}
