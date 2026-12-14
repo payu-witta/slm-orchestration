@@ -53,6 +53,38 @@ def head(fig, text, handles, ncol, x=0.008, **kw):
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(x - 0.006, 1 - 0.15 / h), ncol=ncol, frameon=False, handletextpad=0.4, borderaxespad=0, **kw)
 
 
+def scoreboard():
+    d = load("compare_all.json")
+    cells, levels = d["primary"]["cells"], d["levels"]
+    short = ["G-\nsingle", "G-\nscaf.", "S-\nscaf.", "Gs-\nscaf.", "S-\nsingle"]
+    sizes = ["4B | 2B, 2B, 0.8B", "3B | 1B x 3", "E4B | E2B x 3"]
+    step = 5.7
+    fig, ax = plt.subplots(figsize=(W, 2.3))
+    fig.subplots_adjust(left=0.062, right=0.99, top=0.79, bottom=0.205)
+    frame(ax)
+    ax.set_xlim(-0.6, 2 * step + 4.6)
+    ax.set_ylim(0, 100)
+    ax.set_xticks([step * f + i for f in range(3) for i in range(5)], short * 3)
+    for f, ((_, label), size) in enumerate(zip(FAMS, sizes)):
+        ax.text(step * f + 2, -0.235, f"{label}  ({size})", transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=7.5, color=INK)
+    for x in (step - 0.85, 2 * step - 0.85):
+        ax.axvline(x, color=GRID, linewidth=0.6)
+    for off, tier, color in ((-0.19, "", BASE), (0.19, "-fa3", FA3)):
+        ks = [f"{fam}:{c}{tier}" for fam, _ in FAMS for c in CELLS]
+        xs = [step * f + i + off for f in range(3) for i in range(5)]
+        bars(ax, xs, [100 * cells[k]["mean_rate"] for k in ks], 0.34, color)
+        ax.vlines(xs, [100 * cells[k]["ci95"][0] for k in ks], [100 * cells[k]["ci95"][1] for k in ks], color=INK, linewidth=0.8, zorder=3)
+        for x, k in zip(xs, ks):
+            if levels[k] == "floor":
+                ax.text(x, 100 * cells[k]["ci95"][1] + 2, "f", ha="center", va="bottom", fontsize=7, color=INK2, style="italic")
+    ax.set_ylabel("Workflow pass rate (%)")
+    h = [Patch(color=BASE, label="Base (untrained)"), Patch(color=FA3, label="Fine-tuned (FA3 v1)"), Line2D([], [], color=INK, linewidth=0.8, label="95% CI over specs"),
+         Line2D([], [], linestyle="none", marker="$f$", color=INK2, markersize=5, label="cell at the floor")]
+    head(fig, "Functional accuracy on the 35 development specifications: untrained against fine-tuned", h, 4, handlelength=1.3, columnspacing=1.6)
+    fig.savefig(FIG / "scoreboard.pdf")
+    plt.close(fig)
+
+
 def pair(name, a, b, pre=""):
     return next(p for p in load(name)["primary"]["pairs"] if p["a"] == pre + a and p["b"] == pre + b)
 
@@ -172,6 +204,6 @@ def efficiency():
 
 
 FIG.mkdir(exist_ok=True)
-for f in (forest, planner, efficiency):
+for f in (scoreboard, forest, planner, efficiency):
     f()
     print("wrote", f.__name__)
